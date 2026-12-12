@@ -1,0 +1,150 @@
+# SHELVES CI: lint, tests, coverage gates, dependency audit, OpenAPI drift,
+# the real-API end-to-end suites, and an unsigned release APK build.
+# Every credential is generated inside the job by scripts/devstack.py; there is
+# no fixed database password, user name or key in this file.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  FLUTTER_VERSION: "3.50.3"
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Install PostgreSQL 16 binaries
+        run: |
+          if [ ! -x /usr/lib/postgresql/16/bin/initdb ]; then
+            sudo apt-get update && sudo apt-get install -y postgresql-16
+          fi
+          sudo systemctl stop postgresql || true
+      - name: Install locked dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install --require-hashes -r backend/requirements-dev.lock
+      - name: Start a throwaway PostgreSQL with random credentials
+        run: |
+          sudo -E python3 scripts/devstack.py up
+          sudo chown -R "$USER" var
+      - name: Lint and format
+        working-directory: backend
+        run: |
+          ../.venv/bin/ruff check .
+          ../.venv/bin/ruff format --check .
+          ../.venv/bin/ruff check ../scripts
+          ../.venv/bin/ruff format --check ../scripts
+      - name: Tests with coverage gate
+        working-directory: backend
+        run: |
+          set -a; . ../var/.env.test; set +a
+          ../.venv/bin/pytest -q -rs --cov=app --cov-report=term-missing --cov-fail-under=80
+      - name: OpenAPI document matches the code
+        run: |
+          set -a; . var/.env.test; set +a
+          .venv/bin/python scripts/export_openapi.py --check
+      - name: Dependency audit
+        run: .venv/bin/pip-audit --strict -r backend/requirements.lock
+
+  mobile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - run: flutter --disable-analytics && dart --disable-analytics
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze
+      - name: Unit and widget tests (e2e excluded here, run in the e2e job)
+        run: flutter test --coverage --exclude-tags e2e
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Release APK (unsigned in CI; signing key is never in the repo)
+        run: flutter build apk --release --dart-define=API_BASE_URL=https://api.invalid/api/v1
+
+  e2e:
+    needs: [backend, mobile]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+      - name: Backend with random credentials
+        run: |
+          if [ ! -x /usr/lib/postgresql/16/bin/initdb ]; then
+            sudo apt-get update && sudo apt-get install -y postgresql-16
+          fi
+          sudo systemctl stop postgresql || true
+          python -m venv .venv
+          .venv/bin/pip install --require-hashes -r backend/requirements.lock
+          sudo -E python3 scripts/devstack.py up
+          sudo chown -R "$USER" var
+          set -a; . var/.env; set +a
+          (cd backend && ../.venv/bin/alembic upgrade head)
+          user="m$(python3 -c 'import secrets;print(secrets.token_hex(5))')"
+          pass="$(python3 -c 'import secrets;print(secrets.token_urlsafe(24))')"
+          echo "::add-mask::$pass"
+          printf '%s' "$pass" | (cd backend && ../.venv/bin/python -m app.cli.create_manager \
+              --username "$user" --display-name "CI manager" --password-stdin)
+          (cd backend && nohup ../.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8765 \
+              --no-server-header --no-proxy-headers > ../var/api.log 2>&1 &)
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/api/v1/health/ready && break; sleep 1; done
+          {
+            echo "SHELVES_E2E_BASE_URL=http://127.0.0.1:8765/api/v1"
+            echo "SHELVES_E2E_MANAGER_USER=$user"
+            echo "SHELVES_E2E_MANAGER_PASS=$pass"
+          } >> "$GITHUB_ENV"
+          python3 - <<PY
+          import json, os
+          json.dump({"username": "$user", "password": "$pass"}, open("var/ci-manager.json", "w"))
+          os.chmod("var/ci-manager.json", 0o600)
+          PY
+      - name: API smoke journey
+        run: .venv/bin/python scripts/smoke_e2e.py --base "$SHELVES_E2E_BASE_URL" --manager-file var/ci-manager.json
+      - name: Flutter e2e against the real API (must not skip)
+        working-directory: mobile
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter test --tags e2e --reporter expanded | tee ../var/e2e.txt
+          ! grep -q "Skip:" ../var/e2e.txt
+      - name: API log has no secrets
+        run: |
+          ! grep -Eq 'Bearer [A-Za-z0-9_-]{10,}|eyJ[A-Za-z0-9_-]{10,}\.' var/api.log
+          ! grep -qF "$SHELVES_E2E_MANAGER_PASS" var/api.log

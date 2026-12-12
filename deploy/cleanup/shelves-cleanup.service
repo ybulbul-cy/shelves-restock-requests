@@ -1,0 +1,11 @@
+[Unit]
+Description=SHELVES cleanup of expired revoked tokens and login counters (NFR-18)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/shelves
+ExecStart=/usr/bin/docker compose exec -T api python -m app.cli.cleanup
+NoNewPrivileges=true
+PrivateTmp=true

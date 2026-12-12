@@ -1,5 +1,5 @@
-# pip-audit 2026-12-12T07:41:38Z
+# pip-audit 2026-12-12T08:28:27Z
 ## requirements.lock
-24 packages, 0 vulnerabilities
+No known vulnerabilities found
 ## requirements-dev.lock
-40 packages, 0 vulnerabilities
+No known vulnerabilities found
