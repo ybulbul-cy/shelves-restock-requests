@@ -1,5 +1,6 @@
 # SHELVES CI: lint, tests, coverage gates, dependency audit, OpenAPI drift,
-# the real-API end-to-end suites, and an unsigned release APK build.
+# the real-API end-to-end suites, an unsigned release APK build, and secret
+# (gitleaks) plus known-vulnerability (OSV) scans.
 # Every credential is generated inside the job by scripts/devstack.py; there is
 # no fixed database password, user name or key in this file.
 name: ci
@@ -90,6 +91,39 @@ jobs:
           java-version: "17"
       - name: Release APK (unsigned in CI; signing key is never in the repo)
         run: flutter build apk --release --dart-define=API_BASE_URL=https://api.invalid/api/v1
+      - name: Keep the APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shelves-apk-ci
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+          if-no-files-found: error
+
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: false
+      - name: Install pinned scanners from source
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.21.2
+          go install github.com/google/osv-scanner/cmd/osv-scanner@v1.9.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Secret scan of the whole git history (gitleaks)
+        run: gitleaks git --redact --no-banner -v .
+      - name: Known-vulnerability scan of every lockfile (OSV)
+        run: |
+          osv-scanner \
+            --lockfile=requirements.txt:backend/requirements.lock \
+            --lockfile=requirements.txt:backend/requirements-dev.lock \
+            --lockfile=mobile/pubspec.lock
 
   e2e:
     needs: [backend, mobile]
