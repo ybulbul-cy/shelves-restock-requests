@@ -1,0 +1,23 @@
+.env
+*.env
+!.env.example
+var/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.dump
+*.dump.enc
+*.age
+# Flutter / Android
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins*
+mobile/coverage/
+mobile/android/local.properties
+mobile/android/key.properties
+*.jks
+*.keystore

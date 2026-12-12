@@ -1,0 +1,70 @@
+# SHELVES local/server stack. Every credential comes from .env (see .env.example); nothing has a default.
+# The database has no published port; the API listens on loopback only. Put a TLS proxy in front for phones.
+name: shelves
+
+x-api-env: &api-env
+  APP_ENV: ${APP_ENV:?set APP_ENV}
+  DATABASE_URL: postgresql+psycopg://${SHELVES_RUNTIME_USER:?}:${SHELVES_RUNTIME_PASSWORD:?}@db:5432/${POSTGRES_DB:?}
+  MIGRATION_DATABASE_URL: postgresql+psycopg://${SHELVES_MIGRATOR_USER:?}:${SHELVES_MIGRATOR_PASSWORD:?}@db:5432/${POSTGRES_DB:?}
+  JWT_SECRET: ${JWT_SECRET:?}
+  JWT_ISSUER: ${JWT_ISSUER:?}
+  JWT_AUDIENCE: ${JWT_AUDIENCE:?}
+  RATE_LIMIT_HMAC_KEY: ${RATE_LIMIT_HMAC_KEY:?}
+  TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-}
+  BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  db:
+    image: postgres:16.16-bookworm@sha256:cd0e9518bda5f2ea667ff84d22795d089720c883f288e215d97ce57437e8ef37
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?}
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      SHELVES_MIGRATOR_USER: ${SHELVES_MIGRATOR_USER:?}
+      SHELVES_MIGRATOR_PASSWORD: ${SHELVES_MIGRATOR_PASSWORD:?}
+      SHELVES_RUNTIME_USER: ${SHELVES_RUNTIME_USER:?}
+      SHELVES_RUNTIME_PASSWORD: ${SHELVES_RUNTIME_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/db-init:/docker-entrypoint-initdb.d:ro
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build: ./backend
+    command: ["alembic", "upgrade", "head"]
+    environment: *api-env
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [internal]
+    restart: "no"
+
+  api:
+    build: ./backend
+    environment: *api-env
+    depends_on:
+      db: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    networks: [internal, edge]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+networks:
+  internal:
+    internal: true
+  edge: {}
+
+volumes:
+  db-data: {}
