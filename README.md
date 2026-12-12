@@ -66,9 +66,9 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api/v1   # debug ف�
 
 ## حالة القبول باختصار
 
-56 من 62 متطلباً (90.3%) **PASS** بأدلة تشغيل فعلية. الستة الباقية مفصلة في
-[ACCEPTANCE_MATRIX.md](docs/ACCEPTANCE_MATRIX.md): بناء APK وتثبيته على جهاز، نشر TLS حقيقي،
-تشغيل CI على GitHub، و Gitleaks / قاعدة ثغرات Flutter لم تنفذ لأن بيئة البناء لا تصل إليها.
+58 من 62 متطلباً (93.5%) **PASS** بأدلة تشغيل فعلية، منها CI على GitHub Actions مع gitleaks و OSV.
+الأربعة الباقية مفصلة في [ACCEPTANCE_MATRIX.md](docs/ACCEPTANCE_MATRIX.md): تثبيت الـ APK واختبار التخزين الآمن
+على جهاز Android، نشر TLS حقيقي، وجدولة النسخ الاحتياطي اليومية في إنتاج فعلي.
 لا يدعي هذا الإصدار قبولاً بنسبة 100%.
 
 ## قواعد لا تتغير

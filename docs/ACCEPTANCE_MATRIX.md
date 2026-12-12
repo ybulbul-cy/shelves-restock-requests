@@ -13,10 +13,10 @@
 | الفئة | العدد | PASS | IMPLEMENTED | NOT EXECUTED |
 |---|---|---|---|---|
 | Functional (FR) | 44 | 44 | 0 | 0 |
-| Non-functional (NFR) | 18 | 12 | 5 | 1 |
-| **المجموع** | **62** | **56 (90.3%)** | **5** | **1** |
+| Non-functional (NFR) | 18 | 14 | 3 | 1 |
+| **المجموع** | **62** | **58 (93.5%)** | **3** | **1** |
 
-اختبارات القبول TC-01..TC-48: 44 PASS، و TC-40 و TC-42 و TC-46 IMPLEMENTED (جزء منها ينتظر بيئة حقيقية)، و TC-45 NOT EXECUTED
+اختبارات القبول TC-01..TC-48: 46 PASS، و TC-40 IMPLEMENTED (ينتظر TLS حقيقي)، و TC-45 NOT EXECUTED
 (البديل الذي نُفذ: الرحلة الكاملة نفسها عبر واجهة التطبيق الحقيقية مقابل API حقيقي، PASS).
 
 **بوابات لم تتحقق، لذلك لا يُدعى قبول 100%:** APK موقع ومثبت ومختبر على جهاز Android، نشر TLS حقيقي، تشغيل CI على GitHub،
@@ -88,12 +88,12 @@ Gitleaks وقاعدة ثغرات Flutter.
 | NFR-09 | `B/core/logging.py`، triggers للسجل | TC-39, `test_redact_hides_secrets`, `test_history_items_and_request_facts_are_immutable` | PASS | TEST_REPORT |
 | NFR-10 | حد 64 KiB، صفحات ≤ 100، `statement_timeout`، مهل dio 10s/30s | TC-41, `test_pagination_bounds`, `test_search_term_length_limit` | PASS | TEST_REPORT |
 | NFR-11 | لا CORS، docs مغلقة ومحظورة في production | `test_docs_disabled_unless_enabled`, `test_settings_rejects_unsafe` | PASS | TEST_REPORT |
-| NFR-12 | pip-audit، detect-secrets، bandit، pub outdated | TC-42 | **IMPLEMENTED** | Gitleaks و OSV لـ Flutter NOT EXECUTED (لا وصول شبكي) — SECURITY_REPORT |
+| NFR-12 | pip-audit، detect-secrets، bandit، gitleaks 8.21.2، osv-scanner 1.9.1 (وظيفة `security` في CI) | TC-42 | **PASS** | GitHub Actions run 48967306246: gitleaks على كل التاريخ بلا تسريبات، OSV على 3 lockfiles (135 حزمة) بلا ثغرات — SECURITY_REPORT |
 | NFR-13 | فهارس، معاملات قصيرة | TC-43 `scripts/perf/load.py` | PASS | PERFORMANCE_REPORT (p95: 275/357/276 ms، 0% 5xx)؛ انحراف البيئة موثق |
 | NFR-14 | `deploy/backup/*`، `scripts/restore_drill.py` | TC-44 | **IMPLEMENTED** | تجربة الاستعادة PASS (RTO 3.6 s، تطابق كامل)؛ الجدولة اليومية و RPO/RTO في الإنتاج لم تُنفذ — RESTORE_REPORT |
 | NFR-15 | `B/core/config.py` | `test_settings_rejects_unsafe`, `test_settings_rejects_identical_keys`، فحص الأسرار | PASS | SECURITY_REPORT |
-| NFR-16 | `minSdk` = 24 (`flutter.minSdkVersion`، و `flutter_secure_storage` يطلب 24)، RTL، text scaling، أهداف لمس 48 px | `app_test` (200% text، 48 px)، TC-36 | **NOT EXECUTED** | لا Android SDK ولا محاكي في بيئة البناء؛ لم يُبنَ APK ولم يُثبت. API 23 غير مدعوم لأن التبعيات تتطلب 24 |
-| NFR-17 | ruff، dart format/analyze، Alembic، OpenAPI، `.github/workflows/ci.yml`، التوثيق | TC-46 | **IMPLEMENTED** | محاكاة checkout نظيف محلياً PASS؛ ملف CI لم يُشغّل على GitHub (لا push دون إذن) |
+| NFR-16 | `minSdk` = 24 (`flutter.minSdkVersion`، و `flutter_secure_storage` يطلب 24)، RTL، text scaling، أهداف لمس 48 px | `app_test` (200% text، 48 px)، TC-36 | **NOT EXECUTED** | بُني APK release في GitHub CI (artifact `shelves-apk-ci`)، لكنه لم يُثبت على جهاز Android حقيقي. API 23 غير مدعوم لأن التبعيات تتطلب 24 |
+| NFR-17 | ruff، dart format/analyze، Alembic، OpenAPI، `.github/workflows/ci.yml`، التوثيق | TC-46 | **PASS** | GitHub Actions run 48967306246 على مستودع خاص: backend و mobile و security و e2e كلها success |
 | NFR-18 | `B/cli/cleanup.py`، `deploy/cleanup/*.timer` | TC-47 `test_tc47_cleanup_only_removes_expired` | PASS | TEST_REPORT |
 
 ## اختبارات القبول TC-01..TC-48
@@ -141,10 +141,10 @@ Gitleaks وقاعدة ثغرات Flutter.
 | TC-39 | `test_tc39_logs_and_responses_hold_no_secrets`; فحص الأسرار | PASS |
 | TC-40 | `config_test`, `test_docs_disabled_unless_enabled`, `test_runtime_role_*`, compose | IMPLEMENTED (TLS حقيقي لم يُنشر) |
 | TC-41 | `test_tc41_body_limit_and_malformed_json`, `test_pagination_bounds` | PASS |
-| TC-42 | pip-audit، detect-secrets، bandit | IMPLEMENTED (Gitleaks و OSV لم ينفذا) |
+| TC-42 | pip-audit، detect-secrets، bandit، gitleaks، OSV | PASS (CI run 48967306246) |
 | TC-43 | `scripts/perf/load.py` | PASS |
 | TC-44 | `scripts/restore_drill.py` | PASS |
 | TC-45 | — (APK)؛ البديل `ui_e2e_test` + `api_e2e_test` + `scripts/smoke_e2e.py` مقابل API حقيقي | NOT EXECUTED (البديل PASS) |
-| TC-46 | محاكاة checkout نظيف محلياً؛ `.github/workflows/ci.yml` | IMPLEMENTED |
+| TC-46 | `.github/workflows/ci.yml` على GitHub Actions | PASS (CI run 48967306246) |
 | TC-47 | `test_tc47_cleanup_only_removes_expired` | PASS |
 | TC-48 | `test_tc48_account_switch_isolated`; `session_test`, `app_test` (logout يمسح السلة) | PASS |

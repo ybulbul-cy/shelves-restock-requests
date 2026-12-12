@@ -1,6 +1,6 @@
 # تقرير الأمان (NFR-12 / TC-42 وفحوص مرتبطة)
 
-**التاريخ:** 2026-12-12 · **النتيجة:** IMPLEMENTED — الفحوص المتاحة PASS، و Gitleaks وقاعدة ثغرات Flutter NOT EXECUTED
+**التاريخ:** 2026-12-12 · **النتيجة:** PASS — كل الفحوص نُفذت، منها gitleaks و OSV في GitHub Actions run 48967306246
 
 | الفحص | الأداة | النتيجة | الدليل |
 |---|---|---|---|
@@ -11,8 +11,8 @@
 | SAST للـ backend | bandit 1.8.6 | 0 high، 0 low، 1 medium (B104 false positive) | [`reports/bandit.txt`](reports/bandit.txt) |
 | Lint أمني | ruff بقواعد `S` (flake8-bandit) على backend و scripts | نظيف؛ الاستثناءات في `scripts/ruff.toml` موثقة السبب | `ruff check` |
 | تبعيات Flutter | `flutter pub outdated`؛ إزالة `cupertino_icons` غير المستخدمة؛ تحديث `vector_math` | لا تبعية مهجورة معروفة | `mobile/pubspec.lock` |
-| ثغرات Flutter (OSV) | OSV API | **NOT EXECUTED**: `api.osv.dev` محجوب من بيئة البناء (403 من proxy) | — |
-| Gitleaks | gitleaks | **NOT EXECUTED**: لا يمكن تنزيله في بيئة البناء | — |
+| ثغرات التبعيات (OSV) | osv-scanner 1.9.1 في CI | **PASS**: 24 + 40 حزمة Python و 71 حزمة Dart، No issues found | CI run 48967306246 |
+| Gitleaks | gitleaks 8.21.2 على كل التاريخ (محلياً وفي CI) | **PASS**: no leaks found؛ 3 نتائج راجعتها يدوياً كلها بيانات اختبار وهمية ومدرجة في `.gitleaksignore` | CI run 48967306246 |
 
 ## اختبارات أمنية آلية (كلها PASS)
 
@@ -37,4 +37,4 @@
 |---|---|
 | لا Refresh Token، رمز 60 دقيقة | مطابق للمواصفة؛ الإبطال عبر `jti` و `token_version` |
 | لا certificate pinning | المواصفة تمنع pin غير موثق؛ يعتمد على TLS ونظام الثقة في Android |
-| فحص OSV و Gitleaks لم ينفذا | يجب تشغيلهما قبل نشر إنتاجي؛ ملف CI يتضمن pip-audit، ويُقترح إضافة gitleaks عند توفر الشبكة |
+| فحص OSV و Gitleaks | أُغلق: يعملان في كل تشغيل CI ويفشلان البناء عند أي نتيجة جديدة |

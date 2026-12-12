@@ -26,7 +26,7 @@
 | تنسيق Dart | `dart format --output=none --set-exit-if-changed lib test` | 0 | 29 ملفاً، 0 تغيير |
 | تحليل | `flutter analyze` | 0 | No issues found |
 | اختبارات Flutter | `flutter test --coverage --exclude-tags e2e` | 0 | **57 passed**، تغطية **91.7%** (1663/1813 سطراً) |
-| بناء APK release | `flutter build apk --release` | — | **NOT EXECUTED** (لا Android SDK) |
+| بناء APK release | `flutter build apk --release` في GitHub CI | artifact `shelves-apk-ci` (24 MB) | **PASS** (البناء فقط؛ التثبيت على جهاز NOT EXECUTED) |
 
 ملاحظة: هذه المحاكاة كشفت خطأ في ملف CI الأول: كان يثبت `requirements-dev.lock` وحده، وهو لا يحتوي تبعيات التشغيل.
 أُصلح الأمر في `.github/workflows/ci.yml` و README و TESTING.md، وأعيد التشغيل بنجاح.
@@ -70,4 +70,14 @@
 - بناء APK وتثبيته وتشغيل الرحلة على جهاز أو محاكي (NFR-16، TC-45).
 - تشغيل CI على GitHub (TC-46 على GitHub).
 - نشر TLS حقيقي و nginx (TC-40 جزئياً).
-- Gitleaks و OSV لتبعيات Flutter (TC-42 جزئياً).
+
+## تشغيل CI على GitHub (2026-12-12)
+
+GitHub Actions run 48967306246 على المستودع الخاص، commit 65708c4: كل الوظائف success.
+
+| الوظيفة | النتيجة |
+|---|---|
+| backend | ruff نظيف، 127 passed، coverage 98.63%، OpenAPI مطابق، pip-audit بلا ثغرات |
+| mobile | format و analyze نظيفان، اختبارات الوحدة والواجهة PASS، APK release بُني وحُفظ |
+| security | gitleaks: no leaks found (6 commits)؛ OSV: No issues found (135 حزمة) |
+| e2e | smoke PASS، Flutter e2e مقابل API حقيقي 2 passed بلا Skip، السجل بلا أسرار |
