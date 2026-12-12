@@ -35,29 +35,29 @@ class _ShelvesAppState extends State<ShelvesApp> {
 
   @override
   Widget build(BuildContext context) => MultiProvider(
-        providers: [
-          ChangeNotifierProvider.value(value: widget.session),
-          ChangeNotifierProvider.value(value: widget.cart),
-          Provider<ShelvesApi>.value(value: widget.session.api),
-        ],
-        child: MaterialApp(
-          navigatorKey: rootNavigator,
-          title: S.appName,
-          debugShowCheckedModeBanner: false,
-          locale: const Locale('ar'),
-          supportedLocales: const [Locale('ar')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2F5D62)),
-            materialTapTargetSize: MaterialTapTargetSize.padded,
-            inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
-            filledButtonTheme: FilledButtonThemeData(
-              style: FilledButton.styleFrom(minimumSize: const Size(kTouch, kTouch)),
-            ),
-          ),
-          home: const SessionGate(),
+    providers: [
+      ChangeNotifierProvider.value(value: widget.session),
+      ChangeNotifierProvider.value(value: widget.cart),
+      Provider<ShelvesApi>.value(value: widget.session.api),
+    ],
+    child: MaterialApp(
+      navigatorKey: rootNavigator,
+      title: S.appName,
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('ar'),
+      supportedLocales: const [Locale('ar')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2F5D62)),
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(minimumSize: const Size(kTouch, kTouch)),
         ),
-      );
+      ),
+      home: const SessionGate(),
+    ),
+  );
 }
 
 /// Splash / session gate: restores the session and routes by role (FR-X02).
@@ -73,11 +73,7 @@ class SessionGate extends StatelessWidget {
       case SessionStatus.restoreFailed:
         return Scaffold(
           body: SafeArea(
-            child: MessageView(
-              message: S.restoreFailed,
-              icon: Icons.cloud_off,
-              onRetry: session.restore,
-            ),
+            child: MessageView(message: S.restoreFailed, icon: Icons.cloud_off, onRetry: session.restore),
           ),
         );
       case SessionStatus.signedOut:
@@ -87,9 +83,7 @@ class SessionGate extends StatelessWidget {
         if (user.mustChangePassword) {
           return ChangePasswordScreen(key: ValueKey('cp-${user.id}'), forced: true);
         }
-        return user.isManager
-            ? ManagerDashboard(key: ValueKey(user.id))
-            : WorkerHome(key: ValueKey(user.id));
+        return user.isManager ? ManagerDashboard(key: ValueKey(user.id)) : WorkerHome(key: ValueKey(user.id));
     }
   }
 }

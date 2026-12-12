@@ -51,9 +51,13 @@ class FakeServer {
       case ('POST', 'auth/change-password'):
         final b = c.body as Map;
         if (b['current_password'] != password) {
-          return Reply.error(422, 'VALIDATION_ERROR', details: [
-            {'field': 'current_password', 'reason': 'incorrect'},
-          ]);
+          return Reply.error(
+            422,
+            'VALIDATION_ERROR',
+            details: [
+              {'field': 'current_password', 'reason': 'incorrect'},
+            ],
+          );
         }
         password = b['new_password'] as String;
         mustChange = false;
@@ -72,9 +76,13 @@ class FakeServer {
       case ('POST', 'products'):
         final b = Map<String, dynamic>.from(c.body as Map);
         if (takenSkus.contains(b['sku'])) {
-          return Reply.error(409, 'CONFLICT', details: [
-            {'field': 'sku', 'reason': 'duplicate'},
-          ]);
+          return Reply.error(
+            409,
+            'CONFLICT',
+            details: [
+              {'field': 'sku', 'reason': 'duplicate'},
+            ],
+          );
         }
         final pr = {...b, 'id': 'p-${products.length + 10}', 'is_active': true, 'created_at': t0, 'updated_at': t0};
         products.add(pr);
@@ -118,7 +126,11 @@ class FakeServer {
     }
     final patch = RegExp(r'^(products|shelves|users)/([^/]+)$').firstMatch(c.path);
     if (patch != null && c.method == 'PATCH') {
-      final list = switch (patch.group(1)) { 'products' => products, 'shelves' => shelves, _ => workers };
+      final list = switch (patch.group(1)) {
+        'products' => products,
+        'shelves' => shelves,
+        _ => workers,
+      };
       final i = list.indexWhere((e) => e['id'] == patch.group(2));
       list[i] = {...list[i], ...Map<String, dynamic>.from(c.body as Map)};
       return Reply(200, list[i]);
@@ -137,14 +149,22 @@ class FakeServer {
       if (staleOnce > 0) {
         staleOnce--;
         request = {...request, 'version': (request['version'] as int) + 1};
-        return Reply.error(409, 'CONFLICT', details: [
-          {'field': 'expected_version', 'reason': 'stale', 'current_version': request['version']},
-        ]);
+        return Reply.error(
+          409,
+          'CONFLICT',
+          details: [
+            {'field': 'expected_version', 'reason': 'stale', 'current_version': request['version']},
+          ],
+        );
       }
       if (b['status'] == 'CANCELLED' && (b['note'] == null)) {
-        return Reply.error(422, 'VALIDATION_ERROR', details: [
-          {'field': 'note', 'reason': 'required_for_cancel'},
-        ]);
+        return Reply.error(
+          422,
+          'VALIDATION_ERROR',
+          details: [
+            {'field': 'note', 'reason': 'required_for_cancel'},
+          ],
+        );
       }
       request = {...request, 'status': b['status'], 'version': (request['version'] as int) + 1};
       return Reply(200, request);
@@ -159,4 +179,3 @@ class FakeServer {
 
   int count(String method, String path) => adapter.calls.where((c) => c.method == method && c.path == path).length;
 }
-

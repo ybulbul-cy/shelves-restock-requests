@@ -14,11 +14,11 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: Semantics(
-          label: S.loading,
-          child: const Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()),
-        ),
-      );
+    child: Semantics(
+      label: S.loading,
+      child: const Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()),
+    ),
+  );
 }
 
 class MessageView extends StatelessWidget {
@@ -30,26 +30,22 @@ class MessageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) Icon(icon, size: 40),
-              const SizedBox(height: 12),
-              Text(message, textAlign: TextAlign.center),
-              if (onRetry != null) ...[
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text(S.retry),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) Icon(icon, size: 40),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center),
+          if (onRetry != null) ...[
+            const SizedBox(height: 16),
+            FilledButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh), label: const Text(S.retry)),
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 class ErrorView extends StatelessWidget {
@@ -63,18 +59,18 @@ class ErrorView extends StatelessWidget {
 }
 
 Color _statusColor(RequestStatus s, ColorScheme c) => switch (s) {
-      RequestStatus.pending => Colors.orange.shade800,
-      RequestStatus.processing => Colors.blue.shade800,
-      RequestStatus.completed => Colors.green.shade800,
-      RequestStatus.cancelled => Colors.grey.shade800,
-    };
+  RequestStatus.pending => Colors.orange.shade800,
+  RequestStatus.processing => Colors.blue.shade800,
+  RequestStatus.completed => Colors.green.shade800,
+  RequestStatus.cancelled => Colors.grey.shade800,
+};
 
 IconData _statusIcon(RequestStatus s) => switch (s) {
-      RequestStatus.pending => Icons.schedule,
-      RequestStatus.processing => Icons.autorenew,
-      RequestStatus.completed => Icons.check_circle,
-      RequestStatus.cancelled => Icons.block,
-    };
+  RequestStatus.pending => Icons.schedule,
+  RequestStatus.processing => Icons.autorenew,
+  RequestStatus.completed => Icons.check_circle,
+  RequestStatus.cancelled => Icons.block,
+};
 
 /// Status shown as icon + text, so colour is never the only signal.
 class StatusChip extends StatelessWidget {
@@ -94,11 +90,16 @@ class StatusChip extends StatelessWidget {
           border: Border.all(color: color),
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(_statusIcon(status), size: 16, color: color),
-          const SizedBox(width: 4),
-          Flexible(child: Text(S.status(status), style: TextStyle(color: color))),
-        ]),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(_statusIcon(status), size: 16, color: color),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(S.status(status), style: TextStyle(color: color)),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -119,11 +120,16 @@ class StockChip extends StatelessWidget {
       container: true,
       label: 'المخزون: ${S.stock(stock)}',
       excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 2),
-        Flexible(child: Text(S.stock(stock), style: TextStyle(color: color))),
-      ]),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 2),
+          Flexible(
+            child: Text(S.stock(stock), style: TextStyle(color: color)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -178,10 +184,12 @@ class _PagedListState<T> extends State<PagedList<T>> {
     } else if (c.isEmpty) {
       body = RefreshIndicator(
         onRefresh: c.refresh,
-        child: ListView(children: [
-          const SizedBox(height: 48),
-          MessageView(message: widget.emptyText, icon: Icons.inbox_outlined),
-        ]),
+        child: ListView(
+          children: [
+            const SizedBox(height: 48),
+            MessageView(message: widget.emptyText, icon: Icons.inbox_outlined),
+          ],
+        ),
       );
     } else {
       final extra = c.hasMore || c.loading || c.error != null ? 1 : 0;
@@ -205,12 +213,16 @@ class _PagedListState<T> extends State<PagedList<T>> {
       );
     }
     if (widget.header == null) return body;
-    return Column(children: [widget.header!, Expanded(child: body)]);
+    return Column(
+      children: [
+        widget.header!,
+        Expanded(child: body),
+      ],
+    );
   }
 }
 
-Future<bool> confirmDialog(BuildContext context, String title, String body,
-    {String confirmLabel = S.confirm}) async {
+Future<bool> confirmDialog(BuildContext context, String title, String body, {String confirmLabel = S.confirm}) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -268,25 +280,25 @@ class _PasswordFieldState extends State<PasswordField> {
 
   @override
   Widget build(BuildContext context) => TextFormField(
-        controller: widget.controller,
-        obscureText: _hidden,
-        enableSuggestions: false,
-        autocorrect: false,
-        keyboardType: TextInputType.visiblePassword,
-        textInputAction: widget.textInputAction,
-        onFieldSubmitted: widget.onSubmitted,
-        autofillHints: widget.autofillHints,
-        validator: widget.validator,
-        decoration: InputDecoration(
-          labelText: widget.label,
-          errorMaxLines: 3,
-          suffixIcon: IconButton(
-            tooltip: _hidden ? S.showPassword : S.hidePassword,
-            icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
-            onPressed: () => setState(() => _hidden = !_hidden),
-          ),
-        ),
-      );
+    controller: widget.controller,
+    obscureText: _hidden,
+    enableSuggestions: false,
+    autocorrect: false,
+    keyboardType: TextInputType.visiblePassword,
+    textInputAction: widget.textInputAction,
+    onFieldSubmitted: widget.onSubmitted,
+    autofillHints: widget.autofillHints,
+    validator: widget.validator,
+    decoration: InputDecoration(
+      labelText: widget.label,
+      errorMaxLines: 3,
+      suffixIcon: IconButton(
+        tooltip: _hidden ? S.showPassword : S.hidePassword,
+        icon: Icon(_hidden ? Icons.visibility : Icons.visibility_off),
+        onPressed: () => setState(() => _hidden = !_hidden),
+      ),
+    ),
+  );
 }
 
 class SearchBox extends StatefulWidget {
@@ -309,25 +321,25 @@ class _SearchBoxState extends State<SearchBox> {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-        child: TextField(
-          controller: _c,
-          textInputAction: TextInputAction.search,
-          maxLength: 100,
-          onSubmitted: (v) => widget.onSearch(v.trim()),
-          decoration: InputDecoration(
-            counterText: '',
-            hintText: widget.hint,
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: IconButton(
-              tooltip: S.clearFilters,
-              icon: const Icon(Icons.clear),
-              onPressed: () {
-                _c.clear();
-                widget.onSearch('');
-              },
-            ),
-          ),
+    padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+    child: TextField(
+      controller: _c,
+      textInputAction: TextInputAction.search,
+      maxLength: 100,
+      onSubmitted: (v) => widget.onSearch(v.trim()),
+      decoration: InputDecoration(
+        counterText: '',
+        hintText: widget.hint,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: IconButton(
+          tooltip: S.clearFilters,
+          icon: const Icon(Icons.clear),
+          onPressed: () {
+            _c.clear();
+            widget.onSearch('');
+          },
         ),
-      );
+      ),
+    ),
+  );
 }

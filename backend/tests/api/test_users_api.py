@@ -11,16 +11,27 @@ API = "/api/v1"
 
 
 def _new_worker(client, manager, username=None, name="Worker X"):
-    return client.post(f"{API}/users", headers=manager["h"],
-                       json={"username": username or "w-" + uuid.uuid4().hex[:8], "display_name": name,
-                             "temporary_password": new_password()})
+    return client.post(
+        f"{API}/users",
+        headers=manager["h"],
+        json={
+            "username": username or "w-" + uuid.uuid4().hex[:8],
+            "display_name": name,
+            "temporary_password": new_password(),
+        },
+    )
 
 
 def test_tc11_worker_lifecycle(client, manager):
     r = _new_worker(client, manager, name="  سامي  ")
     assert r.status_code == 201
     w = r.json()
-    assert w["role"] == "WORKER" and w["display_name"] == "سامي" and '"password"' not in r.text and "hash" not in r.text
+    assert (
+        w["role"] == "WORKER"
+        and w["display_name"] == "سامي"
+        and '"password"' not in r.text
+        and "hash" not in r.text
+    )
     wid = w["id"]
     assert client.get(f"{API}/users/{wid}", headers=manager["h"]).json()["id"] == wid
     found = client.get(f"{API}/users", headers=manager["h"], params={"q": "سام"}).json()
@@ -29,7 +40,9 @@ def test_tc11_worker_lifecycle(client, manager):
     assert r.status_code == 200 and r.json()["display_name"] == "Sami K"
     # reset password: forces change and invalidates tokens
     temp = new_password()
-    r = client.post(f"{API}/users/{wid}/reset-password", headers=manager["h"], json={"temporary_password": temp})
+    r = client.post(
+        f"{API}/users/{wid}/reset-password", headers=manager["h"], json={"temporary_password": temp}
+    )
     assert r.status_code == 200 and r.json()["must_change_password"] is True
     h = login(client, w["username"], temp)
     assert client.get(f"{API}/auth/me", headers=h).status_code == 200
@@ -56,8 +69,15 @@ def test_users_list_excludes_managers_and_paginates(client, manager):
 
 def test_users_patch_rules(client, manager):
     wid = _new_worker(client, manager).json()["id"]
-    for body in ({}, {"display_name": None}, {"role": "MANAGER"}, {"username": "x123"}, {"password": "y" * 12},
-                 {"is_active": "yes"}, {"display_name": "   "}):
+    for body in (
+        {},
+        {"display_name": None},
+        {"role": "MANAGER"},
+        {"username": "x123"},
+        {"password": "y" * 12},
+        {"is_active": "yes"},
+        {"display_name": "   "},
+    ):
         r = client.patch(f"{API}/users/{wid}", headers=manager["h"], json=body)
         assert r.status_code == 422, (body, r.text)
 
@@ -67,30 +87,48 @@ def test_tc12_duplicate_username_after_normalisation(client, manager):
     r = _new_worker(client, manager, username="  dup.user ")
     assert r.status_code == 409 and r.json()["error"]["code"] == "CONFLICT"
     assert _new_worker(client, manager, username="bad name!").status_code == 422
-    r = client.post(f"{API}/users", headers=manager["h"],
-                    json={"username": "ok-user-1", "display_name": "x", "temporary_password": "short"})
+    r = client.post(
+        f"{API}/users",
+        headers=manager["h"],
+        json={"username": "ok-user-1", "display_name": "x", "temporary_password": "short"},
+    )
     assert r.status_code == 422
 
 
 def test_create_worker_rejects_role_injection(client, manager):
-    r = client.post(f"{API}/users", headers=manager["h"],
-                    json={"username": "w-role", "display_name": "x", "temporary_password": new_password(),
-                          "role": "MANAGER"})
+    r = client.post(
+        f"{API}/users",
+        headers=manager["h"],
+        json={
+            "username": "w-role",
+            "display_name": "x",
+            "temporary_password": new_password(),
+            "role": "MANAGER",
+        },
+    )
     assert r.status_code == 422
 
 
 def test_tc06_worker_cannot_use_manager_endpoints(client, worker, manager, catalog):
     h = worker["h"]
     calls = [
-        ("get", "/users", None), ("post", "/users", {"username": "x-123", "display_name": "x",
-                                                      "temporary_password": new_password()}),
-        ("get", "/products", None), ("post", "/products", {"sku": "z", "name": "z", "unit": "z"}),
+        ("get", "/users", None),
+        ("post", "/users", {"username": "x-123", "display_name": "x", "temporary_password": new_password()}),
+        ("get", "/products", None),
+        ("post", "/products", {"sku": "z", "name": "z", "unit": "z"}),
         ("patch", f"/products/{catalog['products'][0]}", {"name": "hacked"}),
         ("post", "/shelves", {"code": "z", "name": "z"}),
         ("patch", f"/shelves/{catalog['shelf_a']}", {"name": "hacked"}),
-        ("post", f"/shelves/{catalog['shelf_a']}/products", {"product_id": catalog["products"][3],
-                                                              "current_quantity": 1, "critical_threshold": 0,
-                                                              "low_threshold": 1}),
+        (
+            "post",
+            f"/shelves/{catalog['shelf_a']}/products",
+            {
+                "product_id": catalog["products"][3],
+                "current_quantity": 1,
+                "critical_threshold": 0,
+                "low_threshold": 1,
+            },
+        ),
         ("patch", f"/shelves/{catalog['shelf_a']}/products/{catalog['links'][0]}", {"current_quantity": 1}),
         ("get", "/dashboard/summary", None),
         ("patch", f"/requests/{uuid.uuid4()}/status", {"status": "PROCESSING", "expected_version": 1}),
@@ -101,9 +139,14 @@ def test_tc06_worker_cannot_use_manager_endpoints(client, worker, manager, catal
     p = client.get(f"{API}/products/{catalog['products'][0]}", headers=manager["h"]).json()
     assert p["name"] == "Product 0"
     # a manager cannot create replenishment requests
-    r = client.post(f"{API}/requests", headers={**manager["h"], "Idempotency-Key": str(uuid.uuid4())},
-                    json={"shelf_id": catalog["shelf_a"],
-                          "items": [{"product_on_shelf_id": catalog["links"][0], "quantity": 1}]})
+    r = client.post(
+        f"{API}/requests",
+        headers={**manager["h"], "Idempotency-Key": str(uuid.uuid4())},
+        json={
+            "shelf_id": catalog["shelf_a"],
+            "items": [{"product_on_shelf_id": catalog["links"][0], "quantity": 1}],
+        },
+    )
     assert r.status_code == 403
 
 

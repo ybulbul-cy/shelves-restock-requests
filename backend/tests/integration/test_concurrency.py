@@ -46,8 +46,11 @@ def test_parallel_creates_get_unique_numbers(app, worker, catalog, manager):
 def test_creates_race_with_link_deactivation(app, manager, worker, catalog, db):
     def act(c, i):
         if i == 0:
-            return c.patch(f"{API}/shelves/{catalog['shelf_a']}/products/{catalog['links'][0]}",
-                           headers=manager["h"], json={"is_active": False})
+            return c.patch(
+                f"{API}/shelves/{catalog['shelf_a']}/products/{catalog['links'][0]}",
+                headers=manager["h"],
+                json={"is_active": False},
+            )
         return create_request(c, worker, catalog)
 
     results = _parallel(app, 6, act)
@@ -76,8 +79,11 @@ def test_tc31_concurrent_status_changes_one_wins(app, client, manager, worker, c
 
 def test_tc37_concurrent_failed_logins_are_all_counted(app):
     _, username, pw = make_user()
-    results = _parallel(app, 10, lambda c, i: c.post(f"{API}/auth/login",
-                                                     json={"username": username, "password": "Bad-password-00"}))
+    results = _parallel(
+        app,
+        10,
+        lambda c, i: c.post(f"{API}/auth/login", json={"username": username, "password": "Bad-password-00"}),
+    )
     # each thread uses a different source port but the same IP, so the user+IP counter is shared
     codes = sorted(r.status_code for r in results)
     assert set(codes) <= {401, 429} and codes.count(401) <= 5

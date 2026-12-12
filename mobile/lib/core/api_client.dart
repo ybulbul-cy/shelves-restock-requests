@@ -63,17 +63,17 @@ class ApiClient {
     Duration connectTimeout = const Duration(seconds: 10),
     Duration readTimeout = const Duration(seconds: 30),
   }) : dio = Dio(
-          BaseOptions(
-            baseUrl: '$baseUrl/',
-            connectTimeout: connectTimeout,
-            receiveTimeout: readTimeout,
-            sendTimeout: readTimeout,
-            responseType: ResponseType.json,
-            contentType: Headers.jsonContentType,
-            followRedirects: false,
-            headers: const {'Accept': 'application/json'},
-          ),
-        ) {
+         BaseOptions(
+           baseUrl: '$baseUrl/',
+           connectTimeout: connectTimeout,
+           receiveTimeout: readTimeout,
+           sendTimeout: readTimeout,
+           responseType: ResponseType.json,
+           contentType: Headers.jsonContentType,
+           followRedirects: false,
+           headers: const {'Accept': 'application/json'},
+         ),
+       ) {
     if (adapter != null) dio.httpClientAdapter = adapter;
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -100,18 +100,16 @@ class ApiClient {
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
       _send(() => dio.get<dynamic>(path, queryParameters: _clean(query)));
 
-  Future<dynamic> post(String path, {Object? body, Map<String, String>? headers, bool auth = true}) =>
-      _send(
-        () => dio.post<dynamic>(
-          path,
-          data: body,
-          options: Options(headers: headers, extra: {'auth': auth}),
-        ),
-        auth: auth,
-      );
+  Future<dynamic> post(String path, {Object? body, Map<String, String>? headers, bool auth = true}) => _send(
+    () => dio.post<dynamic>(
+      path,
+      data: body,
+      options: Options(headers: headers, extra: {'auth': auth}),
+    ),
+    auth: auth,
+  );
 
-  Future<dynamic> patch(String path, {Object? body}) =>
-      _send(() => dio.patch<dynamic>(path, data: body));
+  Future<dynamic> patch(String path, {Object? body}) => _send(() => dio.patch<dynamic>(path, data: body));
 
   static Map<String, dynamic>? _clean(Map<String, dynamic>? q) {
     if (q == null) return null;

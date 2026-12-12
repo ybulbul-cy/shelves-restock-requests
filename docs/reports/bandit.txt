@@ -1,0 +1,31 @@
+Run started:2026-12-12 08:03:06.003634
+
+Test results:
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   Severity: Medium   Confidence: Medium
+   CWE: CWE-605 (https://cwe.mitre.org/data/definitions/605.html)
+   More Info: https://bandit.readthedocs.io/en/1.8.6/plugins/b104_hardcoded_bind_all_interfaces.html
+   Location: backend/app/core/common.py:83:54
+82	    """Use X-Forwarded-For only when the direct peer is a configured trusted proxy."""
+83	    peer = request.client.host if request.client else "0.0.0.0"  # noqa: S104 - placeholder, not a bind
+84	    trusted = get_settings().trusted_proxies()
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 2307
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 0
+		Medium: 1
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 1
+		High: 0
+Files skipped (0):

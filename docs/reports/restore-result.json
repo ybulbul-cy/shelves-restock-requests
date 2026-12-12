@@ -1,0 +1,25 @@
+{
+  "backup_seconds": 1.77,
+  "backup_size_mb": 15.79,
+  "encrypted_header": "age-encryption.org/v1",
+  "plain_dump_magic_visible": false,
+  "restore_and_verify_seconds_rto": 3.6,
+  "identical": true,
+  "fk_orphans": 0,
+  "row_counts": {
+    "users": 21,
+    "products": 10000,
+    "shelves": 100,
+    "product_on_shelves": 50000,
+    "requests": 14687,
+    "request_items": 143740,
+    "request_status_history": 29161,
+    "revoked_tokens": 0,
+    "login_rate_limits": 1,
+    "alembic_version": 1
+  },
+  "triggers": "trg_request_items_append_only,trg_request_status_history_append_only,trg_requests_guard",
+  "append_only_guard_after_restore": "refused",
+  "restore_over_non_empty_db": "refused",
+  "mismatches": []
+}

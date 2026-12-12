@@ -9,7 +9,9 @@ API = "/api/v1"
 
 def test_tc13_product_crud_search_archive_restore(client, manager, worker, catalog):
     h = manager["h"]
-    r = client.post(f"{API}/products", headers=h, json={"sku": " MILK-1L ", "name": " حليب كامل ", "unit": "علبة"})
+    r = client.post(
+        f"{API}/products", headers=h, json={"sku": " MILK-1L ", "name": " حليب كامل ", "unit": "علبة"}
+    )
     assert r.status_code == 201
     p = r.json()
     assert p["sku"] == "milk-1l" and p["name"] == "حليب كامل" and p["is_active"] is True
@@ -21,24 +23,36 @@ def test_tc13_product_crud_search_archive_restore(client, manager, worker, catal
     # snapshot: a request taken before the rename keeps the old name/sku
     req = create_request(client, worker, catalog).json()
     pid = catalog["products"][0]
-    r = client.patch(f"{API}/products/{pid}", headers=h, json={"name": "Renamed", "sku": "new-sku", "unit": "kg"})
+    r = client.patch(
+        f"{API}/products/{pid}", headers=h, json={"name": "Renamed", "sku": "new-sku", "unit": "kg"}
+    )
     assert r.status_code == 200 and r.json()["sku"] == "new-sku"
     item = client.get(f"{API}/requests/{req['id']}", headers=worker["h"]).json()["items"][0]
     assert item["name"] == "Product 0" and item["sku"].startswith("sku-0-") and item["unit"] == "box"
     # archive and restore
-    assert client.patch(f"{API}/products/{pid}", headers=h, json={"is_active": False}).json()["is_active"] is False
+    assert (
+        client.patch(f"{API}/products/{pid}", headers=h, json={"is_active": False}).json()["is_active"]
+        is False
+    )
     archived = client.get(f"{API}/products", headers=h, params={"is_active": False}).json()
     assert [x["id"] for x in archived["items"]] == [pid]
-    assert client.patch(f"{API}/products/{pid}", headers=h, json={"is_active": True}).json()["is_active"] is True
+    assert (
+        client.patch(f"{API}/products/{pid}", headers=h, json={"is_active": True}).json()["is_active"] is True
+    )
     assert client.get(f"{API}/products/{uuid.uuid4()}", headers=h).status_code == 404
 
 
 def test_product_validation(client, manager):
     h = manager["h"]
-    for body in ({"sku": "bad sku", "name": "x", "unit": "u"}, {"sku": "a" * 65, "name": "x", "unit": "u"},
-                 {"sku": "ok", "name": "", "unit": "u"}, {"sku": "ok", "name": "x" * 121, "unit": "u"},
-                 {"sku": "ok", "name": "x", "unit": "u" * 31}, {"sku": "ok", "name": "x\x07", "unit": "u"},
-                 {"sku": "ok", "name": "x", "unit": "u", "id": str(uuid.uuid4())}):
+    for body in (
+        {"sku": "bad sku", "name": "x", "unit": "u"},
+        {"sku": "a" * 65, "name": "x", "unit": "u"},
+        {"sku": "ok", "name": "", "unit": "u"},
+        {"sku": "ok", "name": "x" * 121, "unit": "u"},
+        {"sku": "ok", "name": "x", "unit": "u" * 31},
+        {"sku": "ok", "name": "x\x07", "unit": "u"},
+        {"sku": "ok", "name": "x", "unit": "u", "id": str(uuid.uuid4())},
+    ):
         assert client.post(f"{API}/products", headers=h, json=body).status_code == 422, body
     pid = client.post(f"{API}/products", headers=h, json={"sku": "ok", "name": "x", "unit": "u"}).json()["id"]
     for body in ({}, {"name": None}, {"sku": None}, {"is_active": None}, {"is_active": 1}):
@@ -47,7 +61,10 @@ def test_product_validation(client, manager):
 
 def test_tc12_duplicate_sku_and_shelf_code_after_normalisation(client, manager):
     h = manager["h"]
-    assert client.post(f"{API}/products", headers=h, json={"sku": "Dup-1", "name": "x", "unit": "u"}).status_code == 201
+    assert (
+        client.post(f"{API}/products", headers=h, json={"sku": "Dup-1", "name": "x", "unit": "u"}).status_code
+        == 201
+    )
     r = client.post(f"{API}/products", headers=h, json={"sku": " dup-1", "name": "y", "unit": "u"})
     assert r.status_code == 409 and r.json()["error"]["details"][0]["field"] == "sku"
     other = client.post(f"{API}/products", headers=h, json={"sku": "other", "name": "y", "unit": "u"}).json()
@@ -58,7 +75,9 @@ def test_tc12_duplicate_sku_and_shelf_code_after_normalisation(client, manager):
 
 def test_tc14_shelf_crud_and_worker_visibility(client, manager, worker):
     h = manager["h"]
-    r = client.post(f"{API}/shelves", headers=h, json={"code": "D-9", "name": "الألبان", "location": " الممر D "})
+    r = client.post(
+        f"{API}/shelves", headers=h, json={"code": "D-9", "name": "الألبان", "location": " الممر D "}
+    )
     assert r.status_code == 201
     s = r.json()
     assert s["code"] == "d-9" and s["location"] == "الممر D"
@@ -91,11 +110,19 @@ def test_shelves_pagination_order(client, manager, worker):
 def test_tc15_link_duplicates_and_invalid_targets(client, manager, catalog):
     h = manager["h"]
     shelf = catalog["shelf_a"]
-    body = {"product_id": catalog["products"][0], "current_quantity": 1, "critical_threshold": 0,
-            "low_threshold": 1}
+    body = {
+        "product_id": catalog["products"][0],
+        "current_quantity": 1,
+        "critical_threshold": 0,
+        "low_threshold": 1,
+    }
     assert client.post(f"{API}/shelves/{shelf}/products", headers=h, json=body).status_code == 409
-    assert client.post(f"{API}/shelves/{shelf}/products", headers=h,
-                       json={**body, "product_id": str(uuid.uuid4())}).status_code == 404
+    assert (
+        client.post(
+            f"{API}/shelves/{shelf}/products", headers=h, json={**body, "product_id": str(uuid.uuid4())}
+        ).status_code
+        == 404
+    )
     assert client.post(f"{API}/shelves/{uuid.uuid4()}/products", headers=h, json=body).status_code == 404
     pid = catalog["products"][3]
     client.patch(f"{API}/products/{pid}", headers=h, json={"is_active": False})
@@ -103,13 +130,28 @@ def test_tc15_link_duplicates_and_invalid_targets(client, manager, catalog):
     assert r.status_code == 422
     client.patch(f"{API}/products/{pid}", headers=h, json={"is_active": True})
     client.patch(f"{API}/shelves/{shelf}", headers=h, json={"is_active": False})
-    assert client.post(f"{API}/shelves/{shelf}/products", headers=h, json={**body, "product_id": pid}).status_code == 422
-    assert client.post(f"{API}/shelves/{shelf}/products", headers=h,
-                       json={**body, "product_id": pid, "shelf_id": shelf}).status_code == 422
+    assert (
+        client.post(
+            f"{API}/shelves/{shelf}/products", headers=h, json={**body, "product_id": pid}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            f"{API}/shelves/{shelf}/products", headers=h, json={**body, "product_id": pid, "shelf_id": shelf}
+        ).status_code
+        == 422
+    )
     # a product may be on several shelves
     client.patch(f"{API}/shelves/{shelf}", headers=h, json={"is_active": True})
-    assert client.post(f"{API}/shelves/{catalog['shelf_b']}/products", headers=h,
-                       json={**body, "product_id": catalog["products"][0]}).status_code == 201
+    assert (
+        client.post(
+            f"{API}/shelves/{catalog['shelf_b']}/products",
+            headers=h,
+            json={**body, "product_id": catalog["products"][0]},
+        ).status_code
+        == 201
+    )
 
 
 def test_tc16_stock_status_boundaries(client, manager, catalog):
@@ -129,18 +171,37 @@ def test_tc16_stock_status_boundaries(client, manager, catalog):
 def test_tc17_invalid_thresholds_rejected_without_change(client, manager, catalog):
     h = manager["h"]
     shelf, link = catalog["shelf_a"], catalog["links"][0]
-    for body in ({"critical_threshold": -1}, {"low_threshold": 2}, {"low_threshold": 1}, {"current_quantity": -1},
-                 {"current_quantity": 1_000_000}, {"current_quantity": 1.5}, {"current_quantity": "3"},
-                 {"critical_threshold": 8}, {"product_id": catalog["products"][3]}, {}, {"low_threshold": None}):
+    for body in (
+        {"critical_threshold": -1},
+        {"low_threshold": 2},
+        {"low_threshold": 1},
+        {"current_quantity": -1},
+        {"current_quantity": 1_000_000},
+        {"current_quantity": 1.5},
+        {"current_quantity": "3"},
+        {"critical_threshold": 8},
+        {"product_id": catalog["products"][3]},
+        {},
+        {"low_threshold": None},
+    ):
         r = client.patch(f"{API}/shelves/{shelf}/products/{link}", headers=h, json=body)
         assert r.status_code == 422, (body, r.text)
     after = client.get(f"{API}/shelves/{shelf}/products", headers=h).json()["items"]
     row = next(x for x in after if x["id"] == link)
     assert (row["current_quantity"], row["critical_threshold"], row["low_threshold"]) == (5, 2, 8)
-    body = {"product_id": catalog["products"][3], "current_quantity": 1, "critical_threshold": 5, "low_threshold": 5}
+    body = {
+        "product_id": catalog["products"][3],
+        "current_quantity": 1,
+        "critical_threshold": 5,
+        "low_threshold": 5,
+    }
     assert client.post(f"{API}/shelves/{shelf}/products", headers=h, json=body).status_code == 422
-    assert client.patch(f"{API}/shelves/{shelf}/products/{catalog['link_b']}", headers=h,
-                        json={"current_quantity": 1}).status_code == 404
+    assert (
+        client.patch(
+            f"{API}/shelves/{shelf}/products/{catalog['link_b']}", headers=h, json={"current_quantity": 1}
+        ).status_code
+        == 404
+    )
 
 
 def test_tc18_disabled_link_or_archived_product_hidden_from_worker(client, manager, worker, catalog):
@@ -150,11 +211,18 @@ def test_tc18_disabled_link_or_archived_product_hidden_from_worker(client, manag
     client.patch(f"{API}/products/{catalog['products'][1]}", headers=h, json={"is_active": False})
     seen = client.get(f"{API}/shelves/{shelf}/products", headers=worker["h"]).json()
     assert [x["id"] for x in seen["items"]] == [links[2]]
-    assert client.get(f"{API}/shelves/{shelf}/products", headers=worker["h"],
-                      params={"is_active": True}).status_code == 403
+    assert (
+        client.get(
+            f"{API}/shelves/{shelf}/products", headers=worker["h"], params={"is_active": True}
+        ).status_code
+        == 403
+    )
     mgr = client.get(f"{API}/shelves/{shelf}/products", headers=h).json()
     flags = {x["id"]: (x["is_active"], x["product_is_active"]) for x in mgr["items"]}
     assert flags[links[0]] == (False, True) and flags[links[1]] == (True, False)
-    assert client.get(f"{API}/shelves/{shelf}/products", headers=h, params={"is_active": False}).json()["total"] == 1
+    assert (
+        client.get(f"{API}/shelves/{shelf}/products", headers=h, params={"is_active": False}).json()["total"]
+        == 1
+    )
     r = client.get(f"{API}/shelves/{shelf}/products", headers=worker["h"], params={"q": "Product 2"}).json()
     assert r["total"] == 1

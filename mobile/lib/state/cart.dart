@@ -122,8 +122,8 @@ class CartController extends ChangeNotifier {
       return detail;
     } on ApiException catch (e) {
       _submitting = false;
-      final mismatch = e.kind == ApiErrorKind.conflict &&
-          e.detailFor('Idempotency-Key')?['reason'] == 'payload_mismatch';
+      final mismatch =
+          e.kind == ApiErrorKind.conflict && e.detailFor('Idempotency-Key')?['reason'] == 'payload_mismatch';
       if (mismatch) _idempotencyKey = null;
       notifyListeners();
       rethrow;

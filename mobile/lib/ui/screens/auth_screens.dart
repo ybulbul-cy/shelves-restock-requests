@@ -72,7 +72,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(S.signIn, style: Theme.of(context).textTheme.headlineSmall),
                       const SizedBox(height: 16),
                       if (noticeText != null) ...[
-                        Card(child: Padding(padding: const EdgeInsets.all(12), child: Text(noticeText))),
+                        Card(
+                          child: Padding(padding: const EdgeInsets.all(12), child: Text(noticeText)),
+                        ),
                         const SizedBox(height: 12),
                       ],
                       TextFormField(
@@ -98,8 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 12),
                         Semantics(
                           liveRegion: true,
-                          child: Text(_error!,
-                              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                          child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                         ),
                       ],
                       const SizedBox(height: 20),
@@ -107,8 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         key: const Key('login-submit'),
                         onPressed: _busy ? null : _submit,
                         child: _busy
-                            ? const SizedBox.square(
-                                dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                            ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
                             : const Text(S.signIn),
                       ),
                     ],
@@ -170,67 +170,63 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text(S.changePassword),
-          automaticallyImplyLeading: !widget.forced,
-          actions: [
-            if (widget.forced)
-              IconButton(tooltip: S.signOut, icon: const Icon(Icons.logout), onPressed: _logout),
-          ],
-        ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Form(
-              key: _form,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.forced) ...[
-                    const Card(child: Padding(padding: EdgeInsets.all(12), child: Text(S.mustChange))),
-                    const SizedBox(height: 12),
-                  ],
-                  PasswordField(
-                    controller: _current,
-                    label: S.currentPassword,
-                    textInputAction: TextInputAction.next,
-                    validator: (v) => (v == null || v.isEmpty) ? S.required : null,
-                  ),
-                  const SizedBox(height: 12),
-                  PasswordField(
-                    controller: _next,
-                    label: S.newPassword,
-                    textInputAction: TextInputAction.next,
-                    validator: passwordProblem,
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(S.passwordRule),
-                  const SizedBox(height: 12),
-                  PasswordField(
-                    controller: _again,
-                    label: S.confirmPassword,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _submit(),
-                    validator: (v) => v != _next.text ? S.passwordsDiffer : null,
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    child: Text(_busy ? S.loading : S.save),
-                  ),
-                ],
+    appBar: AppBar(
+      title: const Text(S.changePassword),
+      automaticallyImplyLeading: !widget.forced,
+      actions: [if (widget.forced) IconButton(tooltip: S.signOut, icon: const Icon(Icons.logout), onPressed: _logout)],
+    ),
+    body: SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Form(
+          key: _form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.forced) ...[
+                const Card(
+                  child: Padding(padding: EdgeInsets.all(12), child: Text(S.mustChange)),
+                ),
+                const SizedBox(height: 12),
+              ],
+              PasswordField(
+                controller: _current,
+                label: S.currentPassword,
+                textInputAction: TextInputAction.next,
+                validator: (v) => (v == null || v.isEmpty) ? S.required : null,
               ),
-            ),
+              const SizedBox(height: 12),
+              PasswordField(
+                controller: _next,
+                label: S.newPassword,
+                textInputAction: TextInputAction.next,
+                validator: passwordProblem,
+              ),
+              const SizedBox(height: 4),
+              const Text(S.passwordRule),
+              const SizedBox(height: 12),
+              PasswordField(
+                controller: _again,
+                label: S.confirmPassword,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                validator: (v) => v != _next.text ? S.passwordsDiffer : null,
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                ),
+              ],
+              const SizedBox(height: 20),
+              FilledButton(onPressed: _busy ? null : _submit, child: Text(_busy ? S.loading : S.save)),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class ProfileScreen extends StatelessWidget {
@@ -252,9 +248,8 @@ class ProfileScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.password),
             title: const Text(S.changePassword),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ChangePasswordScreen()),
-            ),
+            onTap: () =>
+                Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChangePasswordScreen())),
           ),
           ListTile(
             leading: const Icon(Icons.logout),

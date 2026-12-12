@@ -121,9 +121,13 @@ void main() {
   });
 
   test('payload mismatch conflict drops the key', () async {
-    adapter.handler = (_) => Reply.error(409, 'CONFLICT', details: [
-          {'field': 'Idempotency-Key', 'reason': 'payload_mismatch'},
-        ]);
+    adapter.handler = (_) => Reply.error(
+      409,
+      'CONFLICT',
+      details: [
+        {'field': 'Idempotency-Key', 'reason': 'payload_mismatch'},
+      ],
+    );
     cart.selectShelf(shelf('s1'));
     cart.setQuantity(link('a', 's1'), 1);
     await expectLater(cart.submit(), throwsA(isA<ApiException>()));

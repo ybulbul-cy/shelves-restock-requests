@@ -30,8 +30,7 @@ class S {
   static const passwordsDiffer = 'كلمتا المرور غير متطابقتين';
   static const sessionExpired = 'انتهت الجلسة. سجّل الدخول من جديد.';
   static const passwordChanged = 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.';
-  static const logoutNotConfirmed =
-      'تم الخروج من هذا الجهاز، لكن تعذّر تأكيد إبطال الجلسة على الخادم.';
+  static const logoutNotConfirmed = 'تم الخروج من هذا الجهاز، لكن تعذّر تأكيد إبطال الجلسة على الخادم.';
   static const restoreFailed = 'تعذّر الاتصال بالخادم للتحقق من الجلسة.';
   static const role = 'الدور';
   static const worker = 'عامل';
@@ -52,8 +51,7 @@ class S {
   static const requestNumber = 'رقم الطلب';
   static const openDetails = 'عرض التفاصيل';
   static const backHome = 'العودة للرئيسية';
-  static const submitUnknown =
-      'لم يصل تأكيد من الخادم. السلة محفوظة، وإعادة المحاولة ترسل الطلب نفسه دون تكرار.';
+  static const submitUnknown = 'لم يصل تأكيد من الخادم. السلة محفوظة، وإعادة المحاولة ترسل الطلب نفسه دون تكرار.';
   static const cartLost = 'ملاحظة: السلة تُحفظ أثناء الجلسة فقط وتضيع عند إغلاق التطبيق.';
   static const history = 'سجل الحالة';
   static const created = 'تاريخ الإنشاء';
@@ -99,17 +97,17 @@ class S {
   static const clearFilters = 'مسح التصفية';
 
   static String status(RequestStatus s) => switch (s) {
-        RequestStatus.pending => 'قيد الانتظار',
-        RequestStatus.processing => 'قيد المعالجة',
-        RequestStatus.completed => 'مكتمل',
-        RequestStatus.cancelled => 'ملغى',
-      };
+    RequestStatus.pending => 'قيد الانتظار',
+    RequestStatus.processing => 'قيد المعالجة',
+    RequestStatus.completed => 'مكتمل',
+    RequestStatus.cancelled => 'ملغى',
+  };
 
   static String stock(StockStatus s) => switch (s) {
-        StockStatus.critical => 'حرج',
-        StockStatus.low => 'منخفض',
-        StockStatus.available => 'متوفر',
-      };
+    StockStatus.critical => 'حرج',
+    StockStatus.low => 'منخفض',
+    StockStatus.available => 'متوفر',
+  };
 
   static String roleName(Role r) => r == Role.manager ? manager : worker;
 
@@ -126,9 +124,10 @@ class S {
       ApiErrorKind.notFound => 'العنصر غير موجود.',
       ApiErrorKind.conflict => _conflict(e),
       ApiErrorKind.validation => _validation(e),
-      ApiErrorKind.tooManyAttempts => e.retryAfter == null
-          ? 'محاولات كثيرة. حاول لاحقاً.'
-          : 'محاولات كثيرة. حاول بعد ${(e.retryAfter!.inSeconds / 60).ceil()} دقيقة.',
+      ApiErrorKind.tooManyAttempts =>
+        e.retryAfter == null
+            ? 'محاولات كثيرة. حاول لاحقاً.'
+            : 'محاولات كثيرة. حاول بعد ${(e.retryAfter!.inSeconds / 60).ceil()} دقيقة.',
       ApiErrorKind.server => 'خطأ في الخادم. حاول لاحقاً.',
       ApiErrorKind.unknown => 'حدث خطأ غير متوقع.',
     };
@@ -162,19 +161,19 @@ class S {
   }
 
   static String _field(Object? f) => switch (f) {
-        'username' => username,
-        'display_name' => displayName,
-        'new_password' => newPassword,
-        'current_password' => currentPassword,
-        'temporary_password' => temporaryPassword,
-        'sku' => sku,
-        'code' => code,
-        'name' => name,
-        'unit' => unit,
-        'note' => 'الملاحظة',
-        'product_id' => 'الصنف',
-        _ => '',
-      };
+    'username' => username,
+    'display_name' => displayName,
+    'new_password' => newPassword,
+    'current_password' => currentPassword,
+    'temporary_password' => temporaryPassword,
+    'sku' => sku,
+    'code' => code,
+    'name' => name,
+    'unit' => unit,
+    'note' => 'الملاحظة',
+    'product_id' => 'الصنف',
+    _ => '',
+  };
 
   static String date(DateTime d) {
     String two(int v) => v.toString().padLeft(2, '0');

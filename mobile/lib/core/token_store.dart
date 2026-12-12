@@ -9,10 +9,7 @@ abstract class TokenStore {
 
 class SecureTokenStore implements TokenStore {
   SecureTokenStore([FlutterSecureStorage? storage])
-      : _storage = storage ??
-            const FlutterSecureStorage(
-              aOptions: AndroidOptions(storageNamespace: 'shv_session'),
-            );
+    : _storage = storage ?? const FlutterSecureStorage(aOptions: AndroidOptions(storageNamespace: 'shv_session'));
 
   final FlutterSecureStorage _storage;
   static const _key = 'shv_at';

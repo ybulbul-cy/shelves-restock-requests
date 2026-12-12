@@ -57,8 +57,22 @@ def _run(cmd: list[str], *, user: str | None = None, env: dict | None = None, in
 def _psql(stack: dict, sql: str, db: str = "postgres") -> str:
     env = dict(os.environ, PGPASSWORD=stack["super_password"])
     out = _run(
-        [str(PG_BIN / "psql"), "-h", "127.0.0.1", "-p", str(stack["port"]), "-U", stack["super_user"],
-         "-d", db, "-v", "ON_ERROR_STOP=1", "-qAt", "-c", sql],
+        [
+            str(PG_BIN / "psql"),
+            "-h",
+            "127.0.0.1",
+            "-p",
+            str(stack["port"]),
+            "-U",
+            stack["super_user"],
+            "-d",
+            db,
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-qAt",
+            "-c",
+            sql,
+        ],
         env=env,
     )
     return out.stdout.strip()
@@ -86,8 +100,10 @@ def _create() -> dict:
     data_dir = Path("/var/lib") / stack["os_user"] / "pgdata"
     stack["data_dir"] = str(data_dir)
     if os.geteuid() == 0:
-        subprocess.run(["useradd", "--system", "--no-create-home", "--shell", "/usr/sbin/nologin",
-                        stack["os_user"]], check=True)
+        subprocess.run(
+            ["useradd", "--system", "--no-create-home", "--shell", "/usr/sbin/nologin", stack["os_user"]],
+            check=True,
+        )
         data_dir.parent.mkdir(parents=True, exist_ok=True)
         shutil.chown(data_dir.parent, stack["os_user"], stack["os_user"])
         os.chmod(data_dir.parent, 0o700)
@@ -96,8 +112,21 @@ def _create() -> dict:
     if os.geteuid() == 0:
         shutil.chown(pwfile, stack["os_user"], stack["os_user"])
     os.chmod(pwfile, 0o600)
-    _run([str(PG_BIN / "initdb"), "-D", str(data_dir), "-U", stack["super_user"], "--pwfile", str(pwfile),
-          "--auth=scram-sha-256", "--encoding=UTF8", "--locale=C.UTF-8"], user=stack["os_user"])
+    _run(
+        [
+            str(PG_BIN / "initdb"),
+            "-D",
+            str(data_dir),
+            "-U",
+            stack["super_user"],
+            "--pwfile",
+            str(pwfile),
+            "--auth=scram-sha-256",
+            "--encoding=UTF8",
+            "--locale=C.UTF-8",
+        ],
+        user=stack["os_user"],
+    )
     pwfile.unlink()
     conf = data_dir / "postgresql.conf"
     with conf.open("a") as fh:
@@ -133,16 +162,25 @@ def provision_database(stack: dict, db: str) -> None:
     mig, rt = stack["migrator_user"], stack["runtime_user"]
     exists = _psql(stack, f"SELECT 1 FROM pg_roles WHERE rolname = '{mig}'")
     if not exists:
-        _psql(stack, f"CREATE ROLE {mig} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
-                     f"PASSWORD '{stack['migrator_password']}'")
-        _psql(stack, f"CREATE ROLE {rt} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
-                     f"CONNECTION LIMIT 150 PASSWORD '{stack['runtime_password']}'")
+        _psql(
+            stack,
+            f"CREATE ROLE {mig} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+            f"PASSWORD '{stack['migrator_password']}'",
+        )
+        _psql(
+            stack,
+            f"CREATE ROLE {rt} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE "
+            f"CONNECTION LIMIT 150 PASSWORD '{stack['runtime_password']}'",
+        )
     if not _psql(stack, f"SELECT 1 FROM pg_database WHERE datname = '{db}'"):
         _psql(stack, f"CREATE DATABASE {db} OWNER {mig} ENCODING 'UTF8' TEMPLATE template0")
     _psql(stack, f"REVOKE ALL ON DATABASE {db} FROM PUBLIC")
     _psql(stack, f"GRANT CONNECT, TEMPORARY ON DATABASE {db} TO {rt}")
-    text_ = "\n".join(line for line in (ROOT / "scripts" / "sql" / "grants.sql").read_text().splitlines()
-                      if not line.lstrip().startswith("--"))
+    text_ = "\n".join(
+        line
+        for line in (ROOT / "scripts" / "sql" / "grants.sql").read_text().splitlines()
+        if not line.lstrip().startswith("--")
+    )
     for sql in text_.split(";"):
         sql = sql.strip()
         if sql:
@@ -162,25 +200,43 @@ def write_env(stack: dict) -> Path:
         "TRUSTED_PROXY_IPS": "",
         "LOG_LEVEL": "INFO",
     }
-    dev = {"APP_ENV": "development",
-           "DATABASE_URL": url(stack["runtime_user"], stack["runtime_password"], stack["database"]),
-           "MIGRATION_DATABASE_URL": url(stack["migrator_user"], stack["migrator_password"], stack["database"]),
-           "BCRYPT_ROUNDS": "12", **common}
-    test = {"APP_ENV": "test",
-            "DATABASE_URL": url(stack["runtime_user"], stack["runtime_password"], stack["test_database"]),
-            "MIGRATION_DATABASE_URL": url(stack["migrator_user"], stack["migrator_password"],
-                                          stack["test_database"]),
-            "BCRYPT_ROUNDS": "4", "ENABLE_API_DOCS": "true", **common}
+    dev = {
+        "APP_ENV": "development",
+        "DATABASE_URL": url(stack["runtime_user"], stack["runtime_password"], stack["database"]),
+        "MIGRATION_DATABASE_URL": url(stack["migrator_user"], stack["migrator_password"], stack["database"]),
+        "BCRYPT_ROUNDS": "12",
+        **common,
+    }
+    test = {
+        "APP_ENV": "test",
+        "DATABASE_URL": url(stack["runtime_user"], stack["runtime_password"], stack["test_database"]),
+        "MIGRATION_DATABASE_URL": url(
+            stack["migrator_user"], stack["migrator_password"], stack["test_database"]
+        ),
+        "BCRYPT_ROUNDS": "4",
+        "ENABLE_API_DOCS": "true",
+        **common,
+    }
     for name, values in ((".env", dev), (".env.test", test)):
         path = STATE / name
         path.write_text("".join(f"{k}={v}\n" for k, v in values.items()))
         os.chmod(path, 0o600)
     admin = STATE / "admin.json"
-    admin.write_text(json.dumps({"port": stack["port"], "user": stack["super_user"],
-                                 "password": stack["super_password"], "bin": str(PG_BIN),
-                                 "os_user": stack["os_user"], "data_dir": stack["data_dir"],
-                                 "databases": [stack["database"], stack["test_database"]],
-                                 "migrator": stack["migrator_user"], "runtime": stack["runtime_user"]}))
+    admin.write_text(
+        json.dumps(
+            {
+                "port": stack["port"],
+                "user": stack["super_user"],
+                "password": stack["super_password"],
+                "bin": str(PG_BIN),
+                "os_user": stack["os_user"],
+                "data_dir": stack["data_dir"],
+                "databases": [stack["database"], stack["test_database"]],
+                "migrator": stack["migrator_user"],
+                "runtime": stack["runtime_user"],
+            }
+        )
+    )
     os.chmod(admin, 0o600)
     return STATE / ".env"
 
@@ -222,5 +278,6 @@ def destroy() -> None:
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "up"
-    {"up": up, "down": down, "destroy": destroy,
-     "env": lambda: print(STATE / ".env")}.get(cmd, lambda: sys.exit(__doc__))()
+    {"up": up, "down": down, "destroy": destroy, "env": lambda: print(STATE / ".env")}.get(
+        cmd, lambda: sys.exit(__doc__)
+    )()

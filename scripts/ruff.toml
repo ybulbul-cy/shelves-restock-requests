@@ -1,0 +1,11 @@
+# Developer tooling (local PostgreSQL stack, load test, restore drill).
+# These scripts run fixed commands and fixed SQL built from constants or from
+# names they generated themselves; no value comes from a user or the network.
+extend = "../backend/pyproject.toml"
+
+[lint.per-file-ignores]
+"devstack.py" = ["S603", "S607", "S608"]
+"restore_drill.py" = ["S603", "S607", "S608"]
+"perf/seed.py" = ["S608"]
+# random is used to vary load, not for secrets (credentials use the secrets module).
+"perf/load.py" = ["S311", "S603", "S607"]

@@ -19,10 +19,12 @@ void main() {
   }
   final tokens = SecureTokenStore();
   final api = ShelvesApi(ApiClient(baseUrl: config.baseUrl, tokens: tokens));
-  runApp(ShelvesApp(
-    session: SessionController(api: api, tokens: tokens),
-    cart: CartController(api),
-  ));
+  runApp(
+    ShelvesApp(
+      session: SessionController(api: api, tokens: tokens),
+      cart: CartController(api),
+    ),
+  );
 }
 
 /// Shown when the build was made without a valid API_BASE_URL.
@@ -32,16 +34,16 @@ class ConfigErrorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text('إعداد التطبيق غير مكتمل: $message', textAlign: TextAlign.center),
-              ),
-            ),
+    debugShowCheckedModeBanner: false,
+    home: Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('إعداد التطبيق غير مكتمل: $message', textAlign: TextAlign.center),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

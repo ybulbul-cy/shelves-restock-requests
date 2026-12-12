@@ -105,8 +105,12 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, S.low), '9');
     await tester.tap(find.byKey(const Key('form-save')));
     await tester.pumpAndSettle();
-    expect(lastCall(s, 'POST', 'shelves/s-1/products').body,
-        {'product_id': 'p-9', 'current_quantity': 6, 'critical_threshold': 5, 'low_threshold': 9});
+    expect(lastCall(s, 'POST', 'shelves/s-1/products').body, {
+      'product_id': 'p-9',
+      'current_quantity': 6,
+      'critical_threshold': 5,
+      'low_threshold': 9,
+    });
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'الكل'));
     await tester.pumpAndSettle();
@@ -137,8 +141,11 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, S.temporaryPassword), 'Temp-9f2c-81aa-x');
     await tester.tap(find.byKey(const Key('form-save')));
     await tester.pumpAndSettle();
-    expect(lastCall(s, 'POST', 'users').body,
-        {'username': 'w7q.k3z', 'display_name': 'سعاد', 'temporary_password': 'Temp-9f2c-81aa-x'});
+    expect(lastCall(s, 'POST', 'users').body, {
+      'username': 'w7q.k3z',
+      'display_name': 'سعاد',
+      'temporary_password': 'Temp-9f2c-81aa-x',
+    });
     expect(find.text('سعاد'), findsOneWidget);
 
     await tester.tap(find.byTooltip('إجراءات').first);
@@ -200,4 +207,3 @@ void main() {
     expect(find.textContaining('${S.workerName}: عامل ثان'), findsOneWidget);
   });
 }
-

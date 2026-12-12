@@ -1,0 +1,49 @@
+{
+  "window_s": 301.1,
+  "users": 20,
+  "ops": {
+    "read": {
+      "count": 37318,
+      "rps": 123.9,
+      "p50_ms": 123.7,
+      "p95_ms": 275.3,
+      "p99_ms": 372.4,
+      "mean_ms": 137.3,
+      "max_ms": 743.3,
+      "codes": {
+        "200": 37318
+      }
+    },
+    "create_20_items": {
+      "count": 3550,
+      "rps": 11.8,
+      "p50_ms": 196.1,
+      "p95_ms": 357.1,
+      "p99_ms": 477.1,
+      "mean_ms": 206.9,
+      "max_ms": 713.0,
+      "codes": {
+        "201": 3550
+      }
+    },
+    "transition": {
+      "count": 1086,
+      "rps": 3.6,
+      "p50_ms": 134.4,
+      "p95_ms": 275.9,
+      "p99_ms": 400.2,
+      "mean_ms": 148.1,
+      "max_ms": 613.7,
+      "codes": {
+        "200": 1077,
+        "409": 9
+      }
+    }
+  },
+  "server_error_rate_pct": 0.0,
+  "total_requests": 41954,
+  "api_pss_mb_peak": 186.6,
+  "pg_pss_mb_peak": 255.2,
+  "api_cpu_cores_avg": 0.76,
+  "pg_cpu_cores_avg": 0.69
+}

@@ -16,36 +16,36 @@ class RequestTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: kTouch),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+    child: InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kTouch),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(request.number, style: Theme.of(context).textTheme.titleMedium),
-                      StatusChip(request.status),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text('${S.shelf}: ${request.shelfName}'),
-                  if (showWorker) Text('${S.workerName}: ${request.workerName}'),
-                  Text('${S.itemsCount(request.itemCount)} • ${S.totalQuantity}: ${request.totalQuantity}'),
-                  Text(S.date(request.createdAt), style: Theme.of(context).textTheme.bodySmall),
+                  Text(request.number, style: Theme.of(context).textTheme.titleMedium),
+                  StatusChip(request.status),
                 ],
               ),
-            ),
+              const SizedBox(height: 4),
+              Text('${S.shelf}: ${request.shelfName}'),
+              if (showWorker) Text('${S.workerName}: ${request.workerName}'),
+              Text('${S.itemsCount(request.itemCount)} • ${S.totalQuantity}: ${request.totalQuantity}'),
+              Text(S.date(request.createdAt), style: Theme.of(context).textTheme.bodySmall),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Request detail for both roles. A worker gets no edit or cancel buttons; a
@@ -103,9 +103,12 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
     if (!mounted) return;
     setState(() => _acting = true);
     try {
-      final updated = await context
-          .read<ShelvesApi>()
-          .changeStatus(d.id, to: to, expectedVersion: d.version, note: note);
+      final updated = await context.read<ShelvesApi>().changeStatus(
+        d.id,
+        to: to,
+        expectedVersion: d.version,
+        note: note,
+      );
       if (mounted) {
         setState(() => _detail = updated);
         showMessage(context, S.saved);
@@ -125,9 +128,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(d?.number ?? S.requestNumber),
-        actions: [
-          IconButton(tooltip: S.refresh, icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load),
-        ],
+        actions: [IconButton(tooltip: S.refresh, icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load)],
       ),
       body: SafeArea(
         child: switch ((d, _error, _loading)) {
@@ -149,36 +150,42 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
         padding: const EdgeInsets.all(12),
         children: [
           if (_loading) const LinearProgressIndicator(),
-          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(d.number, style: text.titleLarge),
-            StatusChip(d.status),
-          ]),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(d.number, style: text.titleLarge),
+              StatusChip(d.status),
+            ],
+          ),
           const SizedBox(height: 8),
           Text('${S.shelf}: ${d.shelfName} (${d.shelfCode})'),
           Text('${S.workerName}: ${d.workerName}'),
           Text('${S.created}: ${S.date(d.createdAt)}'),
           Text('${S.updated}: ${S.date(d.updatedAt)}'),
           Text('${S.itemsCount(d.itemCount)} • ${S.totalQuantity}: ${d.totalQuantity}'),
-          if (d.note != null) ...[
-            const SizedBox(height: 8),
-            Text('ملاحظة: ${d.note}'),
-          ],
+          if (d.note != null) ...[const SizedBox(height: 8), Text('ملاحظة: ${d.note}')],
           if (next.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final s in next)
-                FilledButton.tonal(
-                  key: Key('to-${s.name}'),
-                  style: FilledButton.styleFrom(minimumSize: const Size(kTouch, kTouch)),
-                  onPressed: _acting ? null : () => _transition(s),
-                  child: Text(switch (s) {
-                    RequestStatus.processing => S.startProcessing,
-                    RequestStatus.completed => S.complete,
-                    RequestStatus.cancelled => S.cancelRequest,
-                    RequestStatus.pending => S.status(s),
-                  }),
-                ),
-            ]),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final s in next)
+                  FilledButton.tonal(
+                    key: Key('to-${s.name}'),
+                    style: FilledButton.styleFrom(minimumSize: const Size(kTouch, kTouch)),
+                    onPressed: _acting ? null : () => _transition(s),
+                    child: Text(switch (s) {
+                      RequestStatus.processing => S.startProcessing,
+                      RequestStatus.completed => S.complete,
+                      RequestStatus.cancelled => S.cancelRequest,
+                      RequestStatus.pending => S.status(s),
+                    }),
+                  ),
+              ],
+            ),
           ],
           const Divider(height: 24),
           Text(S.items, style: text.titleMedium),
@@ -194,11 +201,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
             ListTile(
               leading: const Icon(Icons.timeline),
               title: Text(h.from == null ? S.status(h.to) : '${S.status(h.from!)} ← ${S.status(h.to)}'),
-              subtitle: Text([
-                h.actorName,
-                S.date(h.createdAt),
-                if (h.note != null) h.note!,
-              ].join('\n')),
+              subtitle: Text([h.actorName, S.date(h.createdAt), if (h.note != null) h.note!].join('\n')),
             ),
         ],
       ),
@@ -244,18 +247,20 @@ class StatusFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(children: [
-          for (final s in <RequestStatus?>[null, ...RequestStatus.values])
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 6),
-              child: ChoiceChip(
-                label: Text(s == null ? S.allStatuses : S.status(s)),
-                selected: value == s,
-                onSelected: (_) => onChanged(s),
-              ),
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    child: Row(
+      children: [
+        for (final s in <RequestStatus?>[null, ...RequestStatus.values])
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6),
+            child: ChoiceChip(
+              label: Text(s == null ? S.allStatuses : S.status(s)),
+              selected: value == s,
+              onSelected: (_) => onChanged(s),
             ),
-        ]),
-      );
+          ),
+      ],
+    ),
+  );
 }

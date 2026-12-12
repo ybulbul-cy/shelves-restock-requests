@@ -7,9 +7,11 @@ import '../support/fake_backend.dart';
 
 void main() {
   test('sends bearer token, never on login', () async {
-    final adapter = FakeAdapter((c) => c.path == 'auth/login'
-        ? Reply(200, {'access_token': 'tok-new', 'token_type': 'bearer', 'expires_in': 3600, 'user': userJson()})
-        : Reply(200, userJson()));
+    final adapter = FakeAdapter(
+      (c) => c.path == 'auth/login'
+          ? Reply(200, {'access_token': 'tok-new', 'token_type': 'bearer', 'expires_in': 3600, 'user': userJson()})
+          : Reply(200, userJson()),
+    );
     final tokens = MemoryTokenStore('tok-old');
     final api = fakeApi(adapter, tokens: tokens);
     await api.me();
@@ -46,9 +48,17 @@ void main() {
       (503, 'NOT_READY', ApiErrorKind.server),
     ];
     for (final (status, code, kind) in cases) {
-      final api = fakeApi(FakeAdapter((_) => Reply.error(status, code, details: [
-            {'field': 'name', 'reason': 'duplicate'},
-          ])));
+      final api = fakeApi(
+        FakeAdapter(
+          (_) => Reply.error(
+            status,
+            code,
+            details: [
+              {'field': 'name', 'reason': 'duplicate'},
+            ],
+          ),
+        ),
+      );
       try {
         await api.dashboard();
         fail('expected error');
@@ -66,7 +76,9 @@ void main() {
 
   test('401 on an authenticated call notifies, on login it does not', () async {
     var notified = 0;
-    final api = fakeApi(FakeAdapter((c) => Reply.error(401, c.path == 'auth/login' ? 'INVALID_CREDENTIALS' : 'UNAUTHORIZED')));
+    final api = fakeApi(
+      FakeAdapter((c) => Reply.error(401, c.path == 'auth/login' ? 'INVALID_CREDENTIALS' : 'UNAUTHORIZED')),
+    );
     api.client.onUnauthorized = () => notified++;
     await expectLater(api.login('a', 'b'), throwsA(isA<ApiException>()));
     expect(notified, 0);

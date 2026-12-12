@@ -14,8 +14,10 @@ void main() {
     signOuts = 0;
     adapter = FakeAdapter((_) => Reply(200, userJson()));
     tokens = MemoryTokenStore();
-    session = SessionController(api: fakeApi(adapter, tokens: tokens), tokens: tokens)
-      ..onSignedOut(() => signOuts++);
+    session = SessionController(
+      api: fakeApi(adapter, tokens: tokens),
+      tokens: tokens,
+    )..onSignedOut(() => signOuts++);
   });
 
   test('no saved token goes to sign-in without calling the server', () async {
@@ -52,10 +54,15 @@ void main() {
 
   test('login stores the token; logout revokes and clears', () async {
     adapter.handler = (c) => switch (c.path) {
-          'auth/login' => Reply(200, {'access_token': 'tok-1', 'token_type': 'bearer', 'expires_in': 3600, 'user': userJson()}),
-          'auth/logout' => Reply(200, {'status': 'ok', 'message': 'ok'}),
-          _ => Reply(404),
-        };
+      'auth/login' => Reply(200, {
+        'access_token': 'tok-1',
+        'token_type': 'bearer',
+        'expires_in': 3600,
+        'user': userJson(),
+      }),
+      'auth/logout' => Reply(200, {'status': 'ok', 'message': 'ok'}),
+      _ => Reply(404),
+    };
     await session.login('w9k2x', 'p' * 12);
     expect(await tokens.read(), 'tok-1');
     expect(await session.logout(), isTrue);

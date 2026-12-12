@@ -42,9 +42,16 @@ def _encode(payload, key=None, alg="HS256", headers=None):
 def _base_payload(**over):
     s = get_settings()
     now = datetime.now(UTC)
-    p = {"sub": str(uuid.uuid4()), "role": "WORKER", "iat": int(now.timestamp()),
-         "exp": int((now + timedelta(minutes=5)).timestamp()), "jti": str(uuid.uuid4()),
-         "iss": s.JWT_ISSUER, "aud": s.JWT_AUDIENCE, "tv": 1}
+    p = {
+        "sub": str(uuid.uuid4()),
+        "role": "WORKER",
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(minutes=5)).timestamp()),
+        "jti": str(uuid.uuid4()),
+        "iss": s.JWT_ISSUER,
+        "aud": s.JWT_AUDIENCE,
+        "tv": 1,
+    }
     p.update(over)
     return p
 
@@ -98,8 +105,10 @@ def test_hmac_key_is_stable_and_keyed():
 
 
 def _settings(**over):
-    env = {k: os.environ[k] for k in ("DATABASE_URL", "JWT_SECRET", "RATE_LIMIT_HMAC_KEY", "JWT_ISSUER",
-                                      "JWT_AUDIENCE")}
+    env = {
+        k: os.environ[k]
+        for k in ("DATABASE_URL", "JWT_SECRET", "RATE_LIMIT_HMAC_KEY", "JWT_ISSUER", "JWT_AUDIENCE")
+    }
     env.update(APP_ENV="test", BCRYPT_ROUNDS=4)
     env.update(over)
     return Settings(**env)

@@ -52,15 +52,21 @@ def test_history_items_and_request_facts_are_immutable(client, worker, catalog, 
 
 
 def test_runtime_role_cannot_change_schema(runtime_engine):
-    for sql in ("CREATE TABLE intruder (id int)", "DROP TABLE users", "ALTER TABLE users ADD COLUMN x int",
-                "TRUNCATE users"):
+    for sql in (
+        "CREATE TABLE intruder (id int)",
+        "DROP TABLE users",
+        "ALTER TABLE users ADD COLUMN x int",
+        "TRUNCATE users",
+    ):
         with pytest.raises((ProgrammingError, DBAPIError)), runtime_engine.begin() as conn:
             conn.execute(text(sql))
 
 
 def test_runtime_role_is_not_superuser_or_owner(runtime_engine):
     with runtime_engine.connect() as conn:
-        su = conn.execute(text("SELECT rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname = current_user"))
+        su = conn.execute(
+            text("SELECT rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname = current_user")
+        )
         assert su.one() == (False, False, False)
         owner = conn.execute(text("SELECT tableowner FROM pg_tables WHERE tablename = 'users'")).scalar()
         assert owner != conn.execute(text("SELECT current_user")).scalar()
@@ -75,13 +81,17 @@ def test_tc22_failure_mid_transaction_leaves_nothing(app, worker, catalog, monke
         return real(**kw)
 
     monkeypatch.setattr(service, "RequestItem", broken)
-    items = [{"product_on_shelf_id": catalog["links"][0], "quantity": 1},
-             {"product_on_shelf_id": catalog["links"][1], "quantity": 1}]
+    items = [
+        {"product_on_shelf_id": catalog["links"][0], "quantity": 1},
+        {"product_on_shelf_id": catalog["links"][1], "quantity": 1},
+    ]
     with TestClient(app, raise_server_exceptions=False) as c:
         r = create_request(c, worker, catalog, items=items)
     assert r.status_code == 500
-    counts = [db.scalar(select(func.count()).select_from(m)) for m in
-              (ReplenishmentRequest, RequestItem, RequestStatusHistory)]
+    counts = [
+        db.scalar(select(func.count()).select_from(m))
+        for m in (ReplenishmentRequest, RequestItem, RequestStatusHistory)
+    ]
     assert counts == [0, 0, 0]
 
 
@@ -90,11 +100,20 @@ def test_tc47_cleanup_only_removes_expired(client, worker, catalog, owner_engine
     client.post(f"{API}/auth/logout", headers=worker["h"])  # live revoked token
     with owner_engine.begin() as conn:
         uid = conn.execute(text("SELECT id FROM users LIMIT 1")).scalar()
-        conn.execute(text("INSERT INTO revoked_tokens (jti, user_id, expires_at) VALUES "
-                          "(gen_random_uuid(), :u, now() - interval '1 minute')"), {"u": uid})
-        conn.execute(text("INSERT INTO login_rate_limits (key_hash, window_started_at, attempts, updated_at) VALUES "
-                          "('old', now() - interval '2 hours', 3, now() - interval '2 hours'), "
-                          "('fresh', now(), 1, now())"))
+        conn.execute(
+            text(
+                "INSERT INTO revoked_tokens (jti, user_id, expires_at) VALUES "
+                "(gen_random_uuid(), :u, now() - interval '1 minute')"
+            ),
+            {"u": uid},
+        )
+        conn.execute(
+            text(
+                "INSERT INTO login_rate_limits (key_hash, window_started_at, attempts, updated_at) VALUES "
+                "('old', now() - interval '2 hours', 3, now() - interval '2 hours'), "
+                "('fresh', now(), 1, now())"
+            )
+        )
     assert cleanup.main() == 0
     assert "revoked_tokens=1 login_rate_limits=1" in capsys.readouterr().out
     with owner_engine.connect() as conn:

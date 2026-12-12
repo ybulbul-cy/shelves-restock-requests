@@ -26,29 +26,28 @@ class _WorkerHomeState extends State<WorkerHome> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: Text(_tab == 0 ? S.shelves : S.myRequests),
-          actions: [
-            IconButton(
-              tooltip: S.profile,
-              icon: const Icon(Icons.person),
-              onPressed: () => Navigator.of(context)
-                  .push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen())),
-            ),
-          ],
+    appBar: AppBar(
+      title: Text(_tab == 0 ? S.shelves : S.myRequests),
+      actions: [
+        IconButton(
+          tooltip: S.profile,
+          icon: const Icon(Icons.person),
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen())),
         ),
-        body: SafeArea(
-          child: IndexedStack(index: _tab, children: const [WorkerShelvesTab(), MyRequestsTab()]),
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: (i) => setState(() => _tab = i),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.shelves), label: S.shelves),
-            NavigationDestination(icon: Icon(Icons.receipt_long), label: S.myRequests),
-          ],
-        ),
-      );
+      ],
+    ),
+    body: SafeArea(
+      child: IndexedStack(index: _tab, children: const [WorkerShelvesTab(), MyRequestsTab()]),
+    ),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _tab,
+      onDestinationSelected: (i) => setState(() => _tab = i),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.shelves), label: S.shelves),
+        NavigationDestination(icon: Icon(Icons.receipt_long), label: S.myRequests),
+      ],
+    ),
+  );
 }
 
 class WorkerShelvesTab extends StatefulWidget {
@@ -87,25 +86,29 @@ class _WorkerShelvesTabState extends State<WorkerShelvesTab> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-        SearchBox(onSearch: (q) {
+  Widget build(BuildContext context) => Column(
+    children: [
+      SearchBox(
+        onSearch: (q) {
           _q = q;
           unawaited(_list.refresh());
-        }),
-        const CartBar(),
-        Expanded(
-          child: PagedList<Shelf>(
-            controller: _list,
-            itemBuilder: (context, s) => ListTile(
-              minTileHeight: kTouch,
-              leading: const Icon(Icons.shelves),
-              title: Text(s.name),
-              subtitle: Text([s.code, if (s.location != null) s.location!].join(' • ')),
-              onTap: () => _open(s),
-            ),
+        },
+      ),
+      const CartBar(),
+      Expanded(
+        child: PagedList<Shelf>(
+          controller: _list,
+          itemBuilder: (context, s) => ListTile(
+            minTileHeight: kTouch,
+            leading: const Icon(Icons.shelves),
+            title: Text(s.name),
+            subtitle: Text([s.code, if (s.location != null) s.location!].join(' • ')),
+            onTap: () => _open(s),
           ),
         ),
-      ]);
+      ),
+    ],
+  );
 }
 
 /// Shows the cart's line count and opens the review screen.
@@ -126,12 +129,14 @@ class CartBar extends StatelessWidget {
           spacing: 8,
           runSpacing: 4,
           children: [
-            Text('${cart.shelf?.name ?? ''} • ${S.itemsCount(cart.lineCount)} • '
-                '${S.totalQuantity}: ${cart.totalQuantity}'),
+            Text(
+              '${cart.shelf?.name ?? ''} • ${S.itemsCount(cart.lineCount)} • '
+              '${S.totalQuantity}: ${cart.totalQuantity}',
+            ),
             FilledButton(
               key: const Key('open-review'),
-              onPressed: () => Navigator.of(context)
-                  .push(MaterialPageRoute<void>(builder: (_) => const ReviewRequestScreen())),
+              onPressed: () =>
+                  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ReviewRequestScreen())),
               child: const Text(S.reviewRequest),
             ),
           ],
@@ -186,39 +191,44 @@ class QuantityStepper extends StatelessWidget {
   Widget build(BuildContext context) {
     final cart = context.watch<CartController>();
     final q = cart.quantityOf(product.id);
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      IconButton(
-        key: Key('dec-${product.id}'),
-        tooltip: 'إنقاص كمية ${product.name}',
-        icon: const Icon(Icons.remove_circle_outline),
-        onPressed: q == 0 || cart.submitting ? null : () => cart.decrement(product),
-      ),
-      Semantics(
-        container: true,
-        label: 'كمية ${product.name}: $q',
-        button: true,
-        excludeSemantics: true,
-        child: InkWell(
-          onTap: cart.submitting ? null : () => _edit(context, cart),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: kTouch, minHeight: kTouch),
-            child: Center(child: Text('$q', key: Key('qty-${product.id}'), style: Theme.of(context).textTheme.titleMedium)),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          key: Key('dec-${product.id}'),
+          tooltip: 'إنقاص كمية ${product.name}',
+          icon: const Icon(Icons.remove_circle_outline),
+          onPressed: q == 0 || cart.submitting ? null : () => cart.decrement(product),
+        ),
+        Semantics(
+          container: true,
+          label: 'كمية ${product.name}: $q',
+          button: true,
+          excludeSemantics: true,
+          child: InkWell(
+            onTap: cart.submitting ? null : () => _edit(context, cart),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: kTouch, minHeight: kTouch),
+              child: Center(
+                child: Text('$q', key: Key('qty-${product.id}'), style: Theme.of(context).textTheme.titleMedium),
+              ),
+            ),
           ),
         ),
-      ),
-      IconButton(
-        key: Key('inc-${product.id}'),
-        tooltip: 'زيادة كمية ${product.name}',
-        icon: const Icon(Icons.add_circle_outline),
-        onPressed: q >= CartController.maxQuantity || cart.submitting
-            ? null
-            : () {
-                if (!cart.increment(product)) {
-                  showMessage(context, 'وصلت السلة إلى الحد الأقصى 100 بند.');
-                }
-              },
-      ),
-    ]);
+        IconButton(
+          key: Key('inc-${product.id}'),
+          tooltip: 'زيادة كمية ${product.name}',
+          icon: const Icon(Icons.add_circle_outline),
+          onPressed: q >= CartController.maxQuantity || cart.submitting
+              ? null
+              : () {
+                  if (!cart.increment(product)) {
+                    showMessage(context, 'وصلت السلة إلى الحد الأقصى 100 بند.');
+                  }
+                },
+        ),
+      ],
+    );
   }
 }
 
@@ -249,41 +259,49 @@ class _ShelfProductsScreenState extends State<ShelfProductsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.shelf.name)),
-        body: SafeArea(
-          child: Column(children: [
-            SearchBox(onSearch: (q) {
+    appBar: AppBar(title: Text(widget.shelf.name)),
+    body: SafeArea(
+      child: Column(
+        children: [
+          SearchBox(
+            onSearch: (q) {
               _q = q;
               unawaited(_list.refresh());
-            }),
-            Expanded(
-              child: PagedList<ShelfProduct>(
-                controller: _list,
-                itemBuilder: (context, p) => Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      runSpacing: 4,
-                      children: [
-                        Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            },
+          ),
+          Expanded(
+            child: PagedList<ShelfProduct>(
+              controller: _list,
+              itemBuilder: (context, p) => Card(
+                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 4,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                           Text(p.name, style: Theme.of(context).textTheme.titleMedium),
                           Text('${p.sku} • ${p.unit}'),
                           StockChip(p.stockStatus),
-                        ]),
-                        QuantityStepper(product: p),
-                      ],
-                    ),
+                        ],
+                      ),
+                      QuantityStepper(product: p),
+                    ],
                   ),
                 ),
               ),
             ),
-            const CartBar(),
-          ]),
-        ),
-      );
+          ),
+          const CartBar(),
+        ],
+      ),
+    ),
+  );
 }
 
 class ReviewRequestScreen extends StatefulWidget {
@@ -320,9 +338,8 @@ class _ReviewRequestScreenState extends State<ReviewRequestScreen> {
     try {
       final detail = await cart.submit();
       if (!mounted) return;
-      await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => RequestSuccessScreen(request: detail)),
-      );
+      await Navigator.of(context)
+          .pushReplacement(MaterialPageRoute<void>(builder: (_) => RequestSuccessScreen(request: detail)));
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -354,18 +371,22 @@ class _ReviewRequestScreenState extends State<ReviewRequestScreen> {
                           alignment: WrapAlignment.spaceBetween,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                              Text(l.product.name),
-                              Text('${l.product.sku} • ${l.product.unit}'),
-                            ]),
-                            Row(mainAxisSize: MainAxisSize.min, children: [
-                              QuantityStepper(product: l.product),
-                              IconButton(
-                                tooltip: '${S.remove} ${l.product.name}',
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: cart.submitting ? null : () => cart.setQuantity(l.product, 0),
-                              ),
-                            ]),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [Text(l.product.name), Text('${l.product.sku} • ${l.product.unit}')],
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                QuantityStepper(product: l.product),
+                                IconButton(
+                                  tooltip: '${S.remove} ${l.product.name}',
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: cart.submitting ? null : () => cart.setQuantity(l.product, 0),
+                                ),
+                              ],
+                            ),
                           ],
                         ),
                       ),
@@ -409,37 +430,43 @@ class RequestSuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text(S.requestSent), automaticallyImplyLeading: false),
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.check_circle_outline, size: 56),
-                const SizedBox(height: 12),
-                const Text(S.requestSent),
-                Text('${S.requestNumber}: ${request.number}',
-                    key: const Key('success-number'), style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                StatusChip(request.status),
-                const SizedBox(height: 24),
-                FilledButton(
-                  onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-                    builder: (_) => RequestDetailScreen(requestId: request.id),
-                  )),
-                  child: const Text(S.openDetails),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(kTouch, kTouch)),
-                  onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                  child: const Text(S.backHome),
-                ),
-              ]),
-            ),
+    appBar: AppBar(title: const Text(S.requestSent), automaticallyImplyLeading: false),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.check_circle_outline, size: 56),
+              const SizedBox(height: 12),
+              const Text(S.requestSent),
+              Text(
+                '${S.requestNumber}: ${request.number}',
+                key: const Key('success-number'),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              StatusChip(request.status),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushReplacement(MaterialPageRoute<void>(builder: (_) => RequestDetailScreen(requestId: request.id))),
+                child: const Text(S.openDetails),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(kTouch, kTouch)),
+                onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
+                child: const Text(S.backHome),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class MyRequestsTab extends StatefulWidget {
@@ -467,8 +494,10 @@ class _MyRequestsTabState extends State<MyRequestsTab> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(children: [
-        Row(children: [
+  Widget build(BuildContext context) => Column(
+    children: [
+      Row(
+        children: [
           Expanded(
             child: StatusFilter(
               value: _status,
@@ -479,21 +508,22 @@ class _MyRequestsTabState extends State<MyRequestsTab> {
             ),
           ),
           IconButton(tooltip: S.refresh, icon: const Icon(Icons.refresh), onPressed: _list.refresh),
-        ]),
-        Expanded(
-          child: PagedList<RequestSummary>(
-            controller: _list,
-            emptyText: 'لا توجد طلبات',
-            itemBuilder: (context, r) => RequestTile(
-              request: r,
-              onTap: () async {
-                await Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => RequestDetailScreen(requestId: r.id)),
-                );
-                unawaited(_list.refresh());
-              },
-            ),
+        ],
+      ),
+      Expanded(
+        child: PagedList<RequestSummary>(
+          controller: _list,
+          emptyText: 'لا توجد طلبات',
+          itemBuilder: (context, r) => RequestTile(
+            request: r,
+            onTap: () async {
+              await Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => RequestDetailScreen(requestId: r.id)));
+              unawaited(_list.refresh());
+            },
           ),
         ),
-      ]);
+      ),
+    ],
+  );
 }

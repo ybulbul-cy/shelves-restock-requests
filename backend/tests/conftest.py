@@ -125,8 +125,11 @@ def catalog(client, manager):
     h = manager["h"]
     out: dict[str, object] = {"products": [], "links": []}
     for i in range(4):
-        r = client.post("/api/v1/products", headers=h,
-                        json={"sku": f"sku-{i}-{uuid.uuid4().hex[:6]}", "name": f"Product {i}", "unit": "box"})
+        r = client.post(
+            "/api/v1/products",
+            headers=h,
+            json={"sku": f"sku-{i}-{uuid.uuid4().hex[:6]}", "name": f"Product {i}", "unit": "box"},
+        )
         assert r.status_code == 201, r.text
         out["products"].append(r.json()["id"])
     shelves = []
@@ -136,14 +139,23 @@ def catalog(client, manager):
         shelves.append(r.json()["id"])
     out["shelf_a"], out["shelf_b"] = shelves
     for pid in out["products"][:3]:
-        r = client.post(f"/api/v1/shelves/{shelves[0]}/products", headers=h,
-                        json={"product_id": pid, "current_quantity": 5, "critical_threshold": 2,
-                              "low_threshold": 8})
+        r = client.post(
+            f"/api/v1/shelves/{shelves[0]}/products",
+            headers=h,
+            json={"product_id": pid, "current_quantity": 5, "critical_threshold": 2, "low_threshold": 8},
+        )
         assert r.status_code == 201, r.text
         out["links"].append(r.json()["id"])
-    r = client.post(f"/api/v1/shelves/{shelves[1]}/products", headers=h,
-                    json={"product_id": out["products"][3], "current_quantity": 1, "critical_threshold": 2,
-                          "low_threshold": 8})
+    r = client.post(
+        f"/api/v1/shelves/{shelves[1]}/products",
+        headers=h,
+        json={
+            "product_id": out["products"][3],
+            "current_quantity": 1,
+            "critical_threshold": 2,
+            "low_threshold": 8,
+        },
+    )
     assert r.status_code == 201, r.text
     out["link_b"] = r.json()["id"]
     return out
@@ -154,9 +166,12 @@ def new_key() -> str:
 
 
 def create_request(client, worker, catalog, *, key: str | None = None, items=None, note=None):
-    body = {"shelf_id": catalog["shelf_a"],
-            "items": items or [{"product_on_shelf_id": catalog["links"][0], "quantity": 3}]}
+    body = {
+        "shelf_id": catalog["shelf_a"],
+        "items": items or [{"product_on_shelf_id": catalog["links"][0], "quantity": 3}],
+    }
     if note is not None:
         body["note"] = note
-    return client.post("/api/v1/requests", headers={**worker["h"], "Idempotency-Key": key or new_key()},
-                       json=body)
+    return client.post(
+        "/api/v1/requests", headers={**worker["h"], "Idempotency-Key": key or new_key()}, json=body
+    )

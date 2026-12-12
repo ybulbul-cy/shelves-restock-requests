@@ -9,7 +9,12 @@ import 'package:shelves/ui/strings.dart';
 import '../support/fake_backend.dart';
 import '../support/fake_server.dart';
 
-Future<FakeServer> pumpApp(WidgetTester tester, {FakeServer? server, bool signedIn = false, double textScale = 1}) async {
+Future<FakeServer> pumpApp(
+  WidgetTester tester, {
+  FakeServer? server,
+  bool signedIn = false,
+  double textScale = 1,
+}) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -41,7 +46,10 @@ void main() {
     expect(find.text(S.required), findsNWidgets(2));
     expect(server.count('POST', 'auth/login'), 0);
 
-    final field = find.descendant(of: find.widgetWithText(TextFormField, S.password), matching: find.byType(EditableText));
+    final field = find.descendant(
+      of: find.widgetWithText(TextFormField, S.password),
+      matching: find.byType(EditableText),
+    );
     expect(tester.widget<EditableText>(field).obscureText, isTrue);
     await tester.tap(find.byTooltip(S.showPassword));
     await tester.pump();
@@ -288,8 +296,11 @@ void main() {
     await tester.tap(find.byKey(const Key('open-review')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.scrollUntilVisible(find.byKey(const Key('send-request')), 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('send-request')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('send-request')), findsOneWidget);
     expect(server.tokens, isNotNull);
   });

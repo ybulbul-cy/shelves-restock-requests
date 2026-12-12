@@ -30,8 +30,15 @@ def test_control_chars():
 
 @pytest.mark.parametrize(
     ("q", "crit", "low", "expected"),
-    [(0, 2, 8, "CRITICAL"), (2, 2, 8, "CRITICAL"), (3, 2, 8, "LOW"), (8, 2, 8, "LOW"), (9, 2, 8, "AVAILABLE"),
-     (0, 0, 1, "CRITICAL"), (1, 0, 1, "LOW")],
+    [
+        (0, 2, 8, "CRITICAL"),
+        (2, 2, 8, "CRITICAL"),
+        (3, 2, 8, "LOW"),
+        (8, 2, 8, "LOW"),
+        (9, 2, 8, "AVAILABLE"),
+        (0, 0, 1, "CRITICAL"),
+        (1, 0, 1, "LOW"),
+    ],
 )
 def test_stock_status_boundaries(q, crit, low, expected):
     assert stock_status(q, crit, low).value == expected
@@ -40,8 +47,12 @@ def test_stock_status_boundaries(q, crit, low, expected):
 def test_transition_matrix_is_exactly_section_5():
     S = RequestStatus
     allowed = {(a, b) for a in S for b in S if service.allowed(a, b)}
-    assert allowed == {(S.PENDING, S.PROCESSING), (S.PENDING, S.CANCELLED), (S.PROCESSING, S.COMPLETED),
-                       (S.PROCESSING, S.CANCELLED)}
+    assert allowed == {
+        (S.PENDING, S.PROCESSING),
+        (S.PENDING, S.CANCELLED),
+        (S.PROCESSING, S.COMPLETED),
+        (S.PROCESSING, S.CANCELLED),
+    }
 
 
 def _body(items, note=None):
@@ -55,7 +66,8 @@ def test_payload_hash_is_order_independent_and_note_sensitive():
     assert service.payload_hash(one, "x") == service.payload_hash(two, "x")
     assert service.payload_hash(one, "x") != service.payload_hash(one, "y")
     assert service.payload_hash(one, None) != service.payload_hash(
-        _body([{"product_on_shelf_id": a, "quantity": 9}, {"product_on_shelf_id": b, "quantity": 2}]), None)
+        _body([{"product_on_shelf_id": a, "quantity": 9}, {"product_on_shelf_id": b, "quantity": 2}]), None
+    )
 
 
 def test_normalize_note_rules():
@@ -77,8 +89,9 @@ def test_parse_idempotency_key():
 
 def test_redact_hides_secrets():
     token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcDEF123_-xyz"
-    out = redact({"password": "p@ss", "nested": {"new_password": "x"}, "msg": f"Bearer {token} done",
-                  "raw": token})
+    out = redact(
+        {"password": "p@ss", "nested": {"new_password": "x"}, "msg": f"Bearer {token} done", "raw": token}
+    )
     text = str(out)
     assert "p@ss" not in text and token not in text and "new_password': 'x'" not in text
 

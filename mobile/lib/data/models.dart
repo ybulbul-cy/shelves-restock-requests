@@ -5,12 +5,12 @@ Role _role(String v) => v == 'MANAGER' ? Role.manager : Role.worker;
 enum RequestStatus { pending, processing, completed, cancelled }
 
 RequestStatus parseStatus(String v) => switch (v) {
-      'PENDING' => RequestStatus.pending,
-      'PROCESSING' => RequestStatus.processing,
-      'COMPLETED' => RequestStatus.completed,
-      'CANCELLED' => RequestStatus.cancelled,
-      _ => throw FormatException('Unknown status $v'),
-    };
+  'PENDING' => RequestStatus.pending,
+  'PROCESSING' => RequestStatus.processing,
+  'COMPLETED' => RequestStatus.completed,
+  'CANCELLED' => RequestStatus.cancelled,
+  _ => throw FormatException('Unknown status $v'),
+};
 
 String statusWire(RequestStatus s) => s.name.toUpperCase();
 
@@ -25,10 +25,10 @@ const Map<RequestStatus, List<RequestStatus>> transitions = {
 enum StockStatus { critical, low, available }
 
 StockStatus parseStock(String v) => switch (v) {
-      'CRITICAL' => StockStatus.critical,
-      'LOW' => StockStatus.low,
-      _ => StockStatus.available,
-    };
+  'CRITICAL' => StockStatus.critical,
+  'LOW' => StockStatus.low,
+  _ => StockStatus.available,
+};
 
 DateTime _dt(Object? v) => DateTime.parse(v as String).toLocal();
 DateTime? _dtOrNull(Object? v) => v == null ? null : _dt(v);
@@ -45,14 +45,14 @@ class User {
   });
 
   factory User.fromJson(Map<String, dynamic> j) => User(
-        id: j['id'] as String,
-        username: j['username'] as String,
-        displayName: j['display_name'] as String,
-        role: _role(j['role'] as String),
-        isActive: j['is_active'] as bool,
-        mustChangePassword: j['must_change_password'] as bool,
-        createdAt: _dtOrNull(j['created_at']),
-      );
+    id: j['id'] as String,
+    username: j['username'] as String,
+    displayName: j['display_name'] as String,
+    role: _role(j['role'] as String),
+    isActive: j['is_active'] as bool,
+    mustChangePassword: j['must_change_password'] as bool,
+    createdAt: _dtOrNull(j['created_at']),
+  );
 
   final String id;
   final String username;
@@ -66,21 +66,15 @@ class User {
 }
 
 class Product {
-  Product({
-    required this.id,
-    required this.sku,
-    required this.name,
-    required this.unit,
-    required this.isActive,
-  });
+  Product({required this.id, required this.sku, required this.name, required this.unit, required this.isActive});
 
   factory Product.fromJson(Map<String, dynamic> j) => Product(
-        id: j['id'] as String,
-        sku: j['sku'] as String,
-        name: j['name'] as String,
-        unit: j['unit'] as String,
-        isActive: j['is_active'] as bool,
-      );
+    id: j['id'] as String,
+    sku: j['sku'] as String,
+    name: j['name'] as String,
+    unit: j['unit'] as String,
+    isActive: j['is_active'] as bool,
+  );
 
   final String id;
   final String sku;
@@ -90,21 +84,15 @@ class Product {
 }
 
 class Shelf {
-  Shelf({
-    required this.id,
-    required this.code,
-    required this.name,
-    required this.location,
-    required this.isActive,
-  });
+  Shelf({required this.id, required this.code, required this.name, required this.location, required this.isActive});
 
   factory Shelf.fromJson(Map<String, dynamic> j) => Shelf(
-        id: j['id'] as String,
-        code: j['code'] as String,
-        name: j['name'] as String,
-        location: j['location'] as String?,
-        isActive: j['is_active'] as bool,
-      );
+    id: j['id'] as String,
+    code: j['code'] as String,
+    name: j['name'] as String,
+    location: j['location'] as String?,
+    isActive: j['is_active'] as bool,
+  );
 
   final String id;
   final String code;
@@ -130,19 +118,19 @@ class ShelfProduct {
   });
 
   factory ShelfProduct.fromJson(Map<String, dynamic> j) => ShelfProduct(
-        id: j['id'] as String,
-        shelfId: j['shelf_id'] as String,
-        productId: j['product_id'] as String,
-        sku: j['sku'] as String,
-        name: j['name'] as String,
-        unit: j['unit'] as String,
-        currentQuantity: j['current_quantity'] as int,
-        criticalThreshold: j['critical_threshold'] as int,
-        lowThreshold: j['low_threshold'] as int,
-        stockStatus: parseStock(j['stock_status'] as String),
-        isActive: j['is_active'] as bool,
-        productIsActive: j['product_is_active'] as bool,
-      );
+    id: j['id'] as String,
+    shelfId: j['shelf_id'] as String,
+    productId: j['product_id'] as String,
+    sku: j['sku'] as String,
+    name: j['name'] as String,
+    unit: j['unit'] as String,
+    currentQuantity: j['current_quantity'] as int,
+    criticalThreshold: j['critical_threshold'] as int,
+    lowThreshold: j['low_threshold'] as int,
+    stockStatus: parseStock(j['stock_status'] as String),
+    isActive: j['is_active'] as bool,
+    productIsActive: j['product_is_active'] as bool,
+  );
 
   final String id;
   final String shelfId;
@@ -173,17 +161,17 @@ class RequestSummary {
   });
 
   factory RequestSummary.fromJson(Map<String, dynamic> j) => RequestSummary(
-        id: j['id'] as String,
-        number: j['request_number'] as String,
-        workerName: j['worker_name'] as String,
-        shelfName: j['shelf_name'] as String,
-        status: parseStatus(j['status'] as String),
-        itemCount: j['item_count'] as int,
-        totalQuantity: j['total_quantity'] as int,
-        version: j['version'] as int,
-        createdAt: _dt(j['created_at']),
-        updatedAt: _dt(j['updated_at']),
-      );
+    id: j['id'] as String,
+    number: j['request_number'] as String,
+    workerName: j['worker_name'] as String,
+    shelfName: j['shelf_name'] as String,
+    status: parseStatus(j['status'] as String),
+    itemCount: j['item_count'] as int,
+    totalQuantity: j['total_quantity'] as int,
+    version: j['version'] as int,
+    createdAt: _dt(j['created_at']),
+    updatedAt: _dt(j['updated_at']),
+  );
 
   final String id;
   final String number;
@@ -208,13 +196,13 @@ class RequestItem {
   });
 
   factory RequestItem.fromJson(Map<String, dynamic> j) => RequestItem(
-        id: j['id'] as String,
-        productId: j['product_id'] as String,
-        sku: j['sku'] as String,
-        name: j['name'] as String,
-        unit: j['unit'] as String,
-        quantity: j['quantity'] as int,
-      );
+    id: j['id'] as String,
+    productId: j['product_id'] as String,
+    sku: j['sku'] as String,
+    name: j['name'] as String,
+    unit: j['unit'] as String,
+    quantity: j['quantity'] as int,
+  );
 
   final String id;
   final String productId;
@@ -235,13 +223,13 @@ class HistoryEntry {
   });
 
   factory HistoryEntry.fromJson(Map<String, dynamic> j) => HistoryEntry(
-        sequence: j['sequence'] as int,
-        from: j['from_status'] == null ? null : parseStatus(j['from_status'] as String),
-        to: parseStatus(j['to_status'] as String),
-        actorName: j['actor_name'] as String,
-        note: j['note'] as String?,
-        createdAt: _dt(j['created_at']),
-      );
+    sequence: j['sequence'] as int,
+    from: j['from_status'] == null ? null : parseStatus(j['from_status'] as String),
+    to: parseStatus(j['to_status'] as String),
+    actorName: j['actor_name'] as String,
+    note: j['note'] as String?,
+    createdAt: _dt(j['created_at']),
+  );
 
   final int sequence;
   final RequestStatus? from;
@@ -289,8 +277,7 @@ class RequestDetail extends RequestSummary {
       workerId: j['worker_id'] as String,
       note: j['note'] as String?,
       items: (j['items'] as List).map((e) => RequestItem.fromJson(e as Map<String, dynamic>)).toList(),
-      history:
-          (j['history'] as List).map((e) => HistoryEntry.fromJson(e as Map<String, dynamic>)).toList(),
+      history: (j['history'] as List).map((e) => HistoryEntry.fromJson(e as Map<String, dynamic>)).toList(),
     );
   }
 
@@ -305,10 +292,8 @@ class RequestDetail extends RequestSummary {
 class DashboardSummary {
   DashboardSummary(this.counts, this.total);
 
-  factory DashboardSummary.fromJson(Map<String, dynamic> j) => DashboardSummary(
-        {for (final s in RequestStatus.values) s: j[statusWire(s)] as int},
-        j['total'] as int,
-      );
+  factory DashboardSummary.fromJson(Map<String, dynamic> j) =>
+      DashboardSummary({for (final s in RequestStatus.values) s: j[statusWire(s)] as int}, j['total'] as int);
 
   final Map<RequestStatus, int> counts;
   final int total;
@@ -317,13 +302,12 @@ class DashboardSummary {
 class PageResult<T> {
   PageResult(this.items, this.page, this.pageSize, this.total);
 
-  factory PageResult.fromJson(Map<String, dynamic> j, T Function(Map<String, dynamic>) parse) =>
-      PageResult(
-        (j['items'] as List).map((e) => parse(e as Map<String, dynamic>)).toList(),
-        j['page'] as int,
-        j['page_size'] as int,
-        j['total'] as int,
-      );
+  factory PageResult.fromJson(Map<String, dynamic> j, T Function(Map<String, dynamic>) parse) => PageResult(
+    (j['items'] as List).map((e) => parse(e as Map<String, dynamic>)).toList(),
+    j['page'] as int,
+    j['page_size'] as int,
+    j['total'] as int,
+  );
 
   final List<T> items;
   final int page;

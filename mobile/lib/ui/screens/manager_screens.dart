@@ -81,16 +81,20 @@ class _ManagerDashboardState extends State<ManagerDashboard> {
               if (s == null && _error == null) const LoadingView(),
               if (s != null) ...[
                 if (_error != null) Text(S.error(_error!)),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final st in RequestStatus.values)
-                    _CountCard(
-                      key: Key('count-${st.name}'),
-                      label: S.status(st),
-                      value: s.counts[st]!,
-                      onTap: () => _go(AllRequestsScreen(initialStatus: st)),
-                    ),
-                  _CountCard(label: 'الإجمالي', value: s.total, onTap: () => _go(const AllRequestsScreen())),
-                ]),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final st in RequestStatus.values)
+                      _CountCard(
+                        key: Key('count-${st.name}'),
+                        label: S.status(st),
+                        value: s.counts[st]!,
+                        onTap: () => _go(AllRequestsScreen(initialStatus: st)),
+                      ),
+                    _CountCard(label: 'الإجمالي', value: s.total, onTap: () => _go(const AllRequestsScreen())),
+                  ],
+                ),
               ],
               const Divider(height: 24),
               _NavTile(Icons.receipt_long, S.allRequests, () => _go(const AllRequestsScreen())),
@@ -113,20 +117,23 @@ class _CountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 150,
-        child: Card(
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label),
-                Text('$value', style: Theme.of(context).textTheme.headlineMedium),
-              ]),
-            ),
+    width: 150,
+    child: Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label),
+              Text('$value', style: Theme.of(context).textTheme.headlineMedium),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _NavTile extends StatelessWidget {
@@ -137,12 +144,12 @@ class _NavTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-        minTileHeight: kTouch,
-        leading: Icon(icon),
-        title: Text(label),
-        trailing: const Icon(Icons.chevron_left),
-        onTap: onTap,
-      );
+    minTileHeight: kTouch,
+    leading: Icon(icon),
+    title: Text(label),
+    trailing: const Icon(Icons.chevron_left),
+    onTap: onTap,
+  );
 }
 
 // ======================================================================= requests
@@ -167,15 +174,17 @@ class _AllRequestsScreenState extends State<AllRequestsScreen> {
     super.initState();
     _status = widget.initialStatus;
     final api = context.read<ShelvesApi>();
-    _list = PagedController((p) => api.requests(
-          page: p,
-          status: _status,
-          q: _q,
-          shelfId: _shelf?.id,
-          workerId: _worker?.id,
-          from: _range?.start,
-          to: _range?.end.add(const Duration(days: 1)),
-        ));
+    _list = PagedController(
+      (p) => api.requests(
+        page: p,
+        status: _status,
+        q: _q,
+        shelfId: _shelf?.id,
+        workerId: _worker?.id,
+        from: _range?.start,
+        to: _range?.end.add(const Duration(days: 1)),
+      ),
+    );
   }
 
   @override
@@ -191,25 +200,29 @@ class _AllRequestsScreenState extends State<AllRequestsScreen> {
 
   Future<void> _pickShelf() async {
     final api = context.read<ShelvesApi>();
-    final s = await Navigator.of(context).push<Shelf>(MaterialPageRoute(
-      builder: (_) => PickerScreen<Shelf>(
-        title: S.shelf,
-        fetch: (p, q) => api.shelves(page: p, q: q),
-        label: (s) => '${s.name} (${s.code})',
+    final s = await Navigator.of(context).push<Shelf>(
+      MaterialPageRoute(
+        builder: (_) => PickerScreen<Shelf>(
+          title: S.shelf,
+          fetch: (p, q) => api.shelves(page: p, q: q),
+          label: (s) => '${s.name} (${s.code})',
+        ),
       ),
-    ));
+    );
     if (s != null) _apply(() => _shelf = s);
   }
 
   Future<void> _pickWorker() async {
     final api = context.read<ShelvesApi>();
-    final w = await Navigator.of(context).push<User>(MaterialPageRoute(
-      builder: (_) => PickerScreen<User>(
-        title: S.workerName,
-        fetch: (p, q) => api.workers(page: p, q: q),
-        label: (u) => '${u.displayName} (${u.username})',
+    final w = await Navigator.of(context).push<User>(
+      MaterialPageRoute(
+        builder: (_) => PickerScreen<User>(
+          title: S.workerName,
+          fetch: (p, q) => api.workers(page: p, q: q),
+          label: (u) => '${u.displayName} (${u.username})',
+        ),
       ),
-    ));
+    );
     if (w != null) _apply(() => _worker = w);
   }
 
@@ -226,18 +239,20 @@ class _AllRequestsScreenState extends State<AllRequestsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: const Text(S.allRequests),
-          actions: [IconButton(tooltip: S.refresh, icon: const Icon(Icons.refresh), onPressed: _list.refresh)],
-        ),
-        body: SafeArea(
-          child: Column(children: [
-            SearchBox(hint: 'بحث برقم الطلب', onSearch: (q) => _apply(() => _q = q)),
-            StatusFilter(value: _status, onChanged: (s) => _apply(() => _status = s)),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Row(children: [
+    appBar: AppBar(
+      title: const Text(S.allRequests),
+      actions: [IconButton(tooltip: S.refresh, icon: const Icon(Icons.refresh), onPressed: _list.refresh)],
+    ),
+    body: SafeArea(
+      child: Column(
+        children: [
+          SearchBox(hint: 'بحث برقم الطلب', onSearch: (q) => _apply(() => _q = q)),
+          StatusFilter(value: _status, onChanged: (s) => _apply(() => _status = s)),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Row(
+              children: [
                 _FilterChip(
                   label: _shelf == null ? S.shelf : '${S.shelf}: ${_shelf!.name}',
                   active: _shelf != null,
@@ -258,27 +273,29 @@ class _AllRequestsScreenState extends State<AllRequestsScreen> {
                   onTap: _pickRange,
                   onClear: () => _apply(() => _range = null),
                 ),
-              ]),
+              ],
             ),
-            Expanded(
-              child: PagedList<RequestSummary>(
-                controller: _list,
-                emptyText: 'لا توجد طلبات مطابقة',
-                itemBuilder: (context, r) => RequestTile(
-                  request: r,
-                  showWorker: true,
-                  onTap: () async {
-                    await Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => RequestDetailScreen(requestId: r.id, manager: true),
-                    ));
-                    unawaited(_list.refresh());
-                  },
-                ),
+          ),
+          Expanded(
+            child: PagedList<RequestSummary>(
+              controller: _list,
+              emptyText: 'لا توجد طلبات مطابقة',
+              itemBuilder: (context, r) => RequestTile(
+                request: r,
+                showWorker: true,
+                onTap: () async {
+                  await Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute<void>(builder: (_) => RequestDetailScreen(requestId: r.id, manager: true)));
+                  unawaited(_list.refresh());
+                },
               ),
             ),
-          ]),
-        ),
-      );
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _FilterChip extends StatelessWidget {
@@ -290,14 +307,9 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsetsDirectional.only(end: 6),
-        child: InputChip(
-          label: Text(label),
-          selected: active,
-          onPressed: onTap,
-          onDeleted: active ? onClear : null,
-        ),
-      );
+    padding: const EdgeInsetsDirectional.only(end: 6),
+    child: InputChip(label: Text(label), selected: active, onPressed: onTap, onDeleted: active ? onClear : null),
+  );
 }
 
 /// Searchable, paged selection list.
@@ -329,22 +341,24 @@ class _PickerScreenState<T> extends State<PickerScreen<T>> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
-        body: SafeArea(
-          child: PagedList<T>(
-            controller: _list,
-            header: SearchBox(onSearch: (q) {
-              _q = q;
-              unawaited(_list.refresh());
-            }),
-            itemBuilder: (context, item) => ListTile(
-              minTileHeight: kTouch,
-              title: Text(widget.label(item)),
-              onTap: () => Navigator.of(context).pop(item),
-            ),
-          ),
+    appBar: AppBar(title: Text(widget.title)),
+    body: SafeArea(
+      child: PagedList<T>(
+        controller: _list,
+        header: SearchBox(
+          onSearch: (q) {
+            _q = q;
+            unawaited(_list.refresh());
+          },
         ),
-      );
+        itemBuilder: (context, item) => ListTile(
+          minTileHeight: kTouch,
+          title: Text(widget.label(item)),
+          onTap: () => Navigator.of(context).pop(item),
+        ),
+      ),
+    ),
+  );
 }
 
 // ======================================================================= helpers
@@ -355,27 +369,32 @@ class _ActiveFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        child: Row(children: [
-          for (final (v, l) in [(null, 'الكل'), (true, S.active), (false, S.archived)])
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 6),
-              child: ChoiceChip(label: Text(l), selected: value == v, onSelected: (_) => onChanged(v)),
-            ),
-        ]),
-      );
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    child: Row(
+      children: [
+        for (final (v, l) in [(null, 'الكل'), (true, S.active), (false, S.archived)])
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6),
+            child: ChoiceChip(label: Text(l), selected: value == v, onSelected: (_) => onChanged(v)),
+          ),
+      ],
+    ),
+  );
 }
 
 Widget _activeBadge(bool active) => Semantics(
-      label: active ? S.active : S.archived,
-      excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(active ? Icons.check_circle : Icons.archive, size: 16),
-        const SizedBox(width: 2),
-        Text(active ? S.active : S.archived),
-      ]),
-    );
+  label: active ? S.active : S.archived,
+  excludeSemantics: true,
+  child: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(active ? Icons.check_circle : Icons.archive, size: 16),
+      const SizedBox(width: 2),
+      Text(active ? S.active : S.archived),
+    ],
+  ),
+);
 
 /// Shared form scaffold: validates, saves, shows the server error in place.
 class _FormPage extends StatefulWidget {
@@ -417,30 +436,30 @@ class _FormPageState extends State<_FormPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
-        body: SafeArea(
-          child: Form(
-            key: _form,
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                for (final f in widget.fields) Padding(padding: const EdgeInsets.only(bottom: 12), child: f),
-                if (_error != null)
-                  Semantics(
-                    liveRegion: true,
-                    child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  key: const Key('form-save'),
-                  onPressed: _busy ? null : _save,
-                  child: Text(_busy ? S.loading : S.save),
-                ),
-              ],
+    appBar: AppBar(title: Text(widget.title)),
+    body: SafeArea(
+      child: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            for (final f in widget.fields) Padding(padding: const EdgeInsets.only(bottom: 12), child: f),
+            if (_error != null)
+              Semantics(
+                liveRegion: true,
+                child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              ),
+            const SizedBox(height: 12),
+            FilledButton(
+              key: const Key('form-save'),
+              onPressed: _busy ? null : _save,
+              child: Text(_busy ? S.loading : S.save),
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 String? _textMax(String? v, int max, {bool required = true}) {
@@ -505,52 +524,54 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   Future<void> _form([Product? p]) async {
-    final ok = await Navigator.of(context)
-        .push<bool>(MaterialPageRoute(builder: (_) => ProductFormScreen(product: p)));
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => ProductFormScreen(product: p)));
     if (ok == true) unawaited(_list.refresh());
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text(S.products)),
-        floatingActionButton: FloatingActionButton(
-          tooltip: 'صنف جديد',
-          onPressed: _form,
-          child: const Icon(Icons.add),
-        ),
-        body: SafeArea(
-          child: PagedList<Product>(
-            controller: _list,
-            header: Column(children: [
-              SearchBox(onSearch: (q) {
+    appBar: AppBar(title: const Text(S.products)),
+    floatingActionButton: FloatingActionButton(tooltip: 'صنف جديد', onPressed: _form, child: const Icon(Icons.add)),
+    body: SafeArea(
+      child: PagedList<Product>(
+        controller: _list,
+        header: Column(
+          children: [
+            SearchBox(
+              onSearch: (q) {
                 _q = q;
                 unawaited(_list.refresh());
-              }),
-              _ActiveFilter(value: _active, onChanged: (v) {
+              },
+            ),
+            _ActiveFilter(
+              value: _active,
+              onChanged: (v) {
                 setState(() => _active = v);
                 unawaited(_list.refresh());
-              }),
-            ]),
-            itemBuilder: (context, p) => ListTile(
-              minTileHeight: kTouch,
-              title: Text(p.name),
-              subtitle: Wrap(spacing: 8, children: [Text('${p.sku} • ${p.unit}'), _activeBadge(p.isActive)]),
-              onTap: () => _form(p),
-              trailing: IconButton(
-                tooltip: p.isActive ? S.archive : S.restoreItem,
-                icon: Icon(p.isActive ? Icons.archive_outlined : Icons.unarchive_outlined),
-                onPressed: () => _toggleActive(
-                  context,
-                  isActive: p.isActive,
-                  name: p.name,
-                  apply: (v) => context.read<ShelvesApi>().updateProduct(p.id, {'is_active': v}),
-                  done: _list.refresh,
-                ),
-              ),
+              },
+            ),
+          ],
+        ),
+        itemBuilder: (context, p) => ListTile(
+          minTileHeight: kTouch,
+          title: Text(p.name),
+          subtitle: Wrap(spacing: 8, children: [Text('${p.sku} • ${p.unit}'), _activeBadge(p.isActive)]),
+          onTap: () => _form(p),
+          trailing: IconButton(
+            tooltip: p.isActive ? S.archive : S.restoreItem,
+            icon: Icon(p.isActive ? Icons.archive_outlined : Icons.unarchive_outlined),
+            onPressed: () => _toggleActive(
+              context,
+              isActive: p.isActive,
+              name: p.name,
+              apply: (v) => context.read<ShelvesApi>().updateProduct(p.id, {'is_active': v}),
+              done: _list.refresh,
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class ProductFormScreen extends StatefulWidget {
@@ -591,26 +612,26 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
 
   @override
   Widget build(BuildContext context) => _FormPage(
-        title: widget.product == null ? 'صنف جديد' : 'تعديل صنف',
-        onSave: _save,
-        fields: [
-          TextFormField(
-            controller: _sku,
-            decoration: const InputDecoration(labelText: S.sku),
-            validator: (v) => _textMax(v, 64),
-          ),
-          TextFormField(
-            controller: _name,
-            decoration: const InputDecoration(labelText: S.name),
-            validator: (v) => _textMax(v, 120),
-          ),
-          TextFormField(
-            controller: _unit,
-            decoration: const InputDecoration(labelText: S.unit),
-            validator: (v) => _textMax(v, 30),
-          ),
-        ],
-      );
+    title: widget.product == null ? 'صنف جديد' : 'تعديل صنف',
+    onSave: _save,
+    fields: [
+      TextFormField(
+        controller: _sku,
+        decoration: const InputDecoration(labelText: S.sku),
+        validator: (v) => _textMax(v, 64),
+      ),
+      TextFormField(
+        controller: _name,
+        decoration: const InputDecoration(labelText: S.name),
+        validator: (v) => _textMax(v, 120),
+      ),
+      TextFormField(
+        controller: _unit,
+        decoration: const InputDecoration(labelText: S.unit),
+        validator: (v) => _textMax(v, 30),
+      ),
+    ],
+  );
 }
 
 // ======================================================================= shelves
@@ -646,47 +667,60 @@ class _ShelvesAdminScreenState extends State<ShelvesAdminScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text(S.shelves)),
-        floatingActionButton: FloatingActionButton(tooltip: 'رف جديد', onPressed: _form, child: const Icon(Icons.add)),
-        body: SafeArea(
-          child: PagedList<Shelf>(
-            controller: _list,
-            header: Column(children: [
-              SearchBox(onSearch: (q) {
+    appBar: AppBar(title: const Text(S.shelves)),
+    floatingActionButton: FloatingActionButton(tooltip: 'رف جديد', onPressed: _form, child: const Icon(Icons.add)),
+    body: SafeArea(
+      child: PagedList<Shelf>(
+        controller: _list,
+        header: Column(
+          children: [
+            SearchBox(
+              onSearch: (q) {
                 _q = q;
                 unawaited(_list.refresh());
-              }),
-              _ActiveFilter(value: _active, onChanged: (v) {
+              },
+            ),
+            _ActiveFilter(
+              value: _active,
+              onChanged: (v) {
                 setState(() => _active = v);
                 unawaited(_list.refresh());
-              }),
-            ]),
-            itemBuilder: (context, s) => ListTile(
-              minTileHeight: kTouch,
-              title: Text(s.name),
-              subtitle: Wrap(spacing: 8, children: [
-                Text([s.code, if (s.location != null) s.location!].join(' • ')),
-                _activeBadge(s.isActive),
-              ]),
-              onTap: () => _push(context, ShelfManagementScreen(shelf: s)),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                IconButton(tooltip: 'تعديل ${s.name}', icon: const Icon(Icons.edit), onPressed: () => _form(s)),
-                IconButton(
-                  tooltip: s.isActive ? S.archive : S.restoreItem,
-                  icon: Icon(s.isActive ? Icons.archive_outlined : Icons.unarchive_outlined),
-                  onPressed: () => _toggleActive(
-                    context,
-                    isActive: s.isActive,
-                    name: s.name,
-                    apply: (v) => context.read<ShelvesApi>().updateShelf(s.id, {'is_active': v}),
-                    done: _list.refresh,
-                  ),
-                ),
-              ]),
+              },
             ),
+          ],
+        ),
+        itemBuilder: (context, s) => ListTile(
+          minTileHeight: kTouch,
+          title: Text(s.name),
+          subtitle: Wrap(
+            spacing: 8,
+            children: [
+              Text([s.code, if (s.location != null) s.location!].join(' • ')),
+              _activeBadge(s.isActive),
+            ],
+          ),
+          onTap: () => _push(context, ShelfManagementScreen(shelf: s)),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(tooltip: 'تعديل ${s.name}', icon: const Icon(Icons.edit), onPressed: () => _form(s)),
+              IconButton(
+                tooltip: s.isActive ? S.archive : S.restoreItem,
+                icon: Icon(s.isActive ? Icons.archive_outlined : Icons.unarchive_outlined),
+                onPressed: () => _toggleActive(
+                  context,
+                  isActive: s.isActive,
+                  name: s.name,
+                  apply: (v) => context.read<ShelvesApi>().updateShelf(s.id, {'is_active': v}),
+                  done: _list.refresh,
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class ShelfFormScreen extends StatefulWidget {
@@ -728,26 +762,26 @@ class _ShelfFormScreenState extends State<ShelfFormScreen> {
 
   @override
   Widget build(BuildContext context) => _FormPage(
-        title: widget.shelf == null ? 'رف جديد' : 'تعديل رف',
-        onSave: _save,
-        fields: [
-          TextFormField(
-            controller: _code,
-            decoration: const InputDecoration(labelText: S.code),
-            validator: (v) => _textMax(v, 64),
-          ),
-          TextFormField(
-            controller: _name,
-            decoration: const InputDecoration(labelText: S.name),
-            validator: (v) => _textMax(v, 120),
-          ),
-          TextFormField(
-            controller: _location,
-            decoration: const InputDecoration(labelText: S.location),
-            validator: (v) => _textMax(v, 200, required: false),
-          ),
-        ],
-      );
+    title: widget.shelf == null ? 'رف جديد' : 'تعديل رف',
+    onSave: _save,
+    fields: [
+      TextFormField(
+        controller: _code,
+        decoration: const InputDecoration(labelText: S.code),
+        validator: (v) => _textMax(v, 64),
+      ),
+      TextFormField(
+        controller: _name,
+        decoration: const InputDecoration(labelText: S.name),
+        validator: (v) => _textMax(v, 120),
+      ),
+      TextFormField(
+        controller: _location,
+        decoration: const InputDecoration(labelText: S.location),
+        validator: (v) => _textMax(v, 200, required: false),
+      ),
+    ],
+  );
 }
 
 /// Links of one shelf: add, edit stock and thresholds, (de)activate.
@@ -779,31 +813,37 @@ class _ShelfManagementScreenState extends State<ShelfManagementScreen> {
 
   Future<void> _edit({ShelfProduct? link}) async {
     final ok = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => LinkFormScreen(shelf: widget.shelf, link: link)),
+      MaterialPageRoute(
+        builder: (_) => LinkFormScreen(shelf: widget.shelf, link: link),
+      ),
     );
     if (ok == true) unawaited(_list.refresh());
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('${widget.shelf.name} (${widget.shelf.code})')),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _edit(),
-          icon: const Icon(Icons.add_link),
-          label: const Text(S.addLink),
-        ),
-        body: SafeArea(
-          child: PagedList<ShelfProduct>(
-            controller: _list,
-            header: Column(children: [
-              SearchBox(onSearch: (q) {
+    appBar: AppBar(title: Text('${widget.shelf.name} (${widget.shelf.code})')),
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: () => _edit(),
+      icon: const Icon(Icons.add_link),
+      label: const Text(S.addLink),
+    ),
+    body: SafeArea(
+      child: PagedList<ShelfProduct>(
+        controller: _list,
+        header: Column(
+          children: [
+            SearchBox(
+              onSearch: (q) {
                 _q = q;
                 unawaited(_list.refresh());
-              }),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(children: [
+              },
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
                   for (final s in <StockStatus?>[null, ...StockStatus.values])
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 6),
@@ -816,30 +856,34 @@ class _ShelfManagementScreenState extends State<ShelfManagementScreen> {
                         },
                       ),
                     ),
-                ]),
+                ],
               ),
-            ]),
-            itemBuilder: (context, l) {
-              final shortage = l.lowThreshold - l.currentQuantity;
-              return ListTile(
-                title: Text(l.name),
-                subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${l.sku} • ${l.unit}'),
-                  Text('${S.currentQty}: ${l.currentQuantity} • ${S.critical}: ${l.criticalThreshold} • '
-                      '${S.low}: ${l.lowThreshold}'),
-                  Text(shortage > 0 ? 'النقص حتى حد الانخفاض: $shortage' : 'الرصيد فوق حد الانخفاض'),
-                  Wrap(spacing: 8, children: [
-                    StockChip(l.stockStatus),
-                    _activeBadge(l.isActive && l.productIsActive),
-                  ]),
-                ]),
-                isThreeLine: true,
-                onTap: () => _edit(link: l),
-              );
-            },
-          ),
+            ),
+          ],
         ),
-      );
+        itemBuilder: (context, l) {
+          final shortage = l.lowThreshold - l.currentQuantity;
+          return ListTile(
+            title: Text(l.name),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${l.sku} • ${l.unit}'),
+                Text(
+                  '${S.currentQty}: ${l.currentQuantity} • ${S.critical}: ${l.criticalThreshold} • '
+                  '${S.low}: ${l.lowThreshold}',
+                ),
+                Text(shortage > 0 ? 'النقص حتى حد الانخفاض: $shortage' : 'الرصيد فوق حد الانخفاض'),
+                Wrap(spacing: 8, children: [StockChip(l.stockStatus), _activeBadge(l.isActive && l.productIsActive)]),
+              ],
+            ),
+            isThreeLine: true,
+            onTap: () => _edit(link: l),
+          );
+        },
+      ),
+    ),
+  );
 }
 
 class LinkFormScreen extends StatefulWidget {
@@ -868,13 +912,15 @@ class _LinkFormScreenState extends State<LinkFormScreen> {
 
   Future<void> _pickProduct(FormFieldState<Product> field) async {
     final api = context.read<ShelvesApi>();
-    final p = await Navigator.of(context).push<Product>(MaterialPageRoute(
-      builder: (_) => PickerScreen<Product>(
-        title: S.products,
-        fetch: (page, q) => api.products(page: page, q: q, isActive: true),
-        label: (p) => '${p.name} (${p.sku})',
+    final p = await Navigator.of(context).push<Product>(
+      MaterialPageRoute(
+        builder: (_) => PickerScreen<Product>(
+          title: S.products,
+          fetch: (page, q) => api.products(page: page, q: q, isActive: true),
+          label: (p) => '${p.name} (${p.sku})',
+        ),
       ),
-    ));
+    );
     if (p != null) {
       setState(() => _product = p);
       field.didChange(p);
@@ -902,58 +948,54 @@ class _LinkFormScreenState extends State<LinkFormScreen> {
 
   @override
   Widget build(BuildContext context) => _FormPage(
-        title: widget.link == null ? S.addLink : widget.link!.name,
-        onSave: _save,
-        fields: [
-          if (widget.link == null)
-            FormField<Product>(
-              validator: (_) => _product == null ? S.required : null,
-              builder: (field) => ListTile(
-                shape: RoundedRectangleBorder(
-                  side: BorderSide(color: field.hasError ? Theme.of(context).colorScheme.error : Colors.grey),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                title: Text(_product == null ? 'اختر الصنف' : '${_product!.name} (${_product!.sku})'),
-                subtitle: field.hasError ? Text(field.errorText!) : null,
-                trailing: const Icon(Icons.search),
-                onTap: () => _pickProduct(field),
-              ),
+    title: widget.link == null ? S.addLink : widget.link!.name,
+    onSave: _save,
+    fields: [
+      if (widget.link == null)
+        FormField<Product>(
+          validator: (_) => _product == null ? S.required : null,
+          builder: (field) => ListTile(
+            shape: RoundedRectangleBorder(
+              side: BorderSide(color: field.hasError ? Theme.of(context).colorScheme.error : Colors.grey),
+              borderRadius: BorderRadius.circular(4),
             ),
-          TextFormField(
-            controller: _current,
-            keyboardType: TextInputType.number,
-            inputFormatters: _digits,
-            decoration: const InputDecoration(labelText: S.currentQty),
-            validator: _intField,
+            title: Text(_product == null ? 'اختر الصنف' : '${_product!.name} (${_product!.sku})'),
+            subtitle: field.hasError ? Text(field.errorText!) : null,
+            trailing: const Icon(Icons.search),
+            onTap: () => _pickProduct(field),
           ),
-          TextFormField(
-            controller: _critical,
-            keyboardType: TextInputType.number,
-            inputFormatters: _digits,
-            decoration: const InputDecoration(labelText: S.critical),
-            validator: _intField,
-          ),
-          TextFormField(
-            controller: _low,
-            keyboardType: TextInputType.number,
-            inputFormatters: _digits,
-            decoration: const InputDecoration(labelText: S.low, errorMaxLines: 2),
-            validator: (v) {
-              final base = _intField(v);
-              if (base != null) return base;
-              final crit = int.tryParse(_critical.text.trim());
-              if (crit != null && int.parse(v!.trim()) <= crit) return 'يجب أن يكون أكبر من حد الحرج';
-              return null;
-            },
-          ),
-          if (widget.link != null)
-            SwitchListTile(
-              title: const Text('الربط نشط'),
-              value: _active,
-              onChanged: (v) => setState(() => _active = v),
-            ),
-        ],
-      );
+        ),
+      TextFormField(
+        controller: _current,
+        keyboardType: TextInputType.number,
+        inputFormatters: _digits,
+        decoration: const InputDecoration(labelText: S.currentQty),
+        validator: _intField,
+      ),
+      TextFormField(
+        controller: _critical,
+        keyboardType: TextInputType.number,
+        inputFormatters: _digits,
+        decoration: const InputDecoration(labelText: S.critical),
+        validator: _intField,
+      ),
+      TextFormField(
+        controller: _low,
+        keyboardType: TextInputType.number,
+        inputFormatters: _digits,
+        decoration: const InputDecoration(labelText: S.low, errorMaxLines: 2),
+        validator: (v) {
+          final base = _intField(v);
+          if (base != null) return base;
+          final crit = int.tryParse(_critical.text.trim());
+          if (crit != null && int.parse(v!.trim()) <= crit) return 'يجب أن يكون أكبر من حد الحرج';
+          return null;
+        },
+      ),
+      if (widget.link != null)
+        SwitchListTile(title: const Text('الربط نشط'), value: _active, onChanged: (v) => setState(() => _active = v)),
+    ],
+  );
 }
 
 // ======================================================================= workers
@@ -995,54 +1037,68 @@ class _WorkersScreenState extends State<WorkersScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text(S.workers)),
-        floatingActionButton: FloatingActionButton(tooltip: 'عامل جديد', onPressed: _form, child: const Icon(Icons.person_add)),
-        body: SafeArea(
-          child: PagedList<User>(
-            controller: _list,
-            header: Column(children: [
-              SearchBox(onSearch: (q) {
+    appBar: AppBar(title: const Text(S.workers)),
+    floatingActionButton: FloatingActionButton(
+      tooltip: 'عامل جديد',
+      onPressed: _form,
+      child: const Icon(Icons.person_add),
+    ),
+    body: SafeArea(
+      child: PagedList<User>(
+        controller: _list,
+        header: Column(
+          children: [
+            SearchBox(
+              onSearch: (q) {
                 _q = q;
                 unawaited(_list.refresh());
-              }),
-              _ActiveFilter(value: _active, onChanged: (v) {
+              },
+            ),
+            _ActiveFilter(
+              value: _active,
+              onChanged: (v) {
                 setState(() => _active = v);
                 unawaited(_list.refresh());
-              }),
-            ]),
-            itemBuilder: (context, u) => ListTile(
-              title: Text(u.displayName),
-              subtitle: Wrap(spacing: 8, children: [
-                Text(u.username),
-                Text(u.isActive ? S.active : S.disabled),
-                if (u.mustChangePassword) const Text('بانتظار تغيير كلمة المرور'),
-              ]),
-              onTap: () => _form(u),
-              trailing: PopupMenuButton<String>(
-                tooltip: 'إجراءات',
-                onSelected: (v) {
-                  if (v == 'reset') _reset(u);
-                  if (v == 'toggle') {
-                    _toggleActive(
-                      context,
-                      isActive: u.isActive,
-                      name: u.displayName,
-                      apply: (a) => context.read<ShelvesApi>().updateWorker(u.id, {'is_active': a}),
-                      done: _list.refresh,
-                      activateLabel: S.enable,
-                      deactivateLabel: S.disable,
-                    );
-                  }
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'reset', child: Text(S.resetPassword)),
-                  PopupMenuItem(value: 'toggle', child: Text(u.isActive ? S.disable : S.enable)),
-                ],
-              ),
+              },
             ),
+          ],
+        ),
+        itemBuilder: (context, u) => ListTile(
+          title: Text(u.displayName),
+          subtitle: Wrap(
+            spacing: 8,
+            children: [
+              Text(u.username),
+              Text(u.isActive ? S.active : S.disabled),
+              if (u.mustChangePassword) const Text('بانتظار تغيير كلمة المرور'),
+            ],
+          ),
+          onTap: () => _form(u),
+          trailing: PopupMenuButton<String>(
+            tooltip: 'إجراءات',
+            onSelected: (v) {
+              if (v == 'reset') _reset(u);
+              if (v == 'toggle') {
+                _toggleActive(
+                  context,
+                  isActive: u.isActive,
+                  name: u.displayName,
+                  apply: (a) => context.read<ShelvesApi>().updateWorker(u.id, {'is_active': a}),
+                  done: _list.refresh,
+                  activateLabel: S.enable,
+                  deactivateLabel: S.disable,
+                );
+              }
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(value: 'reset', child: Text(S.resetPassword)),
+              PopupMenuItem(value: 'toggle', child: Text(u.isActive ? S.disable : S.enable)),
+            ],
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class WorkerFormScreen extends StatefulWidget {
@@ -1083,34 +1139,32 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
 
   @override
   Widget build(BuildContext context) => _FormPage(
-        title: widget.worker == null ? 'عامل جديد' : 'تعديل عامل',
-        onSave: _save,
-        fields: [
-          TextFormField(
-            controller: _username,
-            enabled: widget.worker == null,
-            autocorrect: false,
-            enableSuggestions: false,
-            decoration: const InputDecoration(
-              labelText: S.username,
-              helperText: 'من 3 إلى 64: أحرف لاتينية وأرقام و . _ - ؛ تجنّب الأسماء السهلة التخمين',
-              helperMaxLines: 2,
-            ),
-            validator: (v) => RegExp(r'^[A-Za-z0-9._-]{3,64}$').hasMatch(v?.trim() ?? '')
-                ? null
-                : 'اسم مستخدم غير صالح',
-          ),
-          TextFormField(
-            controller: _display,
-            decoration: const InputDecoration(labelText: S.displayName),
-            validator: (v) => _textMax(v, 120),
-          ),
-          if (widget.worker == null) ...[
-            PasswordField(controller: _password, label: S.temporaryPassword, validator: passwordProblem),
-            const Text('سلّم كلمة المرور المؤقتة للعامل خارج التطبيق بطريقة آمنة. سيُطلب منه تغييرها عند الدخول.'),
-          ],
-        ],
-      );
+    title: widget.worker == null ? 'عامل جديد' : 'تعديل عامل',
+    onSave: _save,
+    fields: [
+      TextFormField(
+        controller: _username,
+        enabled: widget.worker == null,
+        autocorrect: false,
+        enableSuggestions: false,
+        decoration: const InputDecoration(
+          labelText: S.username,
+          helperText: 'من 3 إلى 64: أحرف لاتينية وأرقام و . _ - ؛ تجنّب الأسماء السهلة التخمين',
+          helperMaxLines: 2,
+        ),
+        validator: (v) => RegExp(r'^[A-Za-z0-9._-]{3,64}$').hasMatch(v?.trim() ?? '') ? null : 'اسم مستخدم غير صالح',
+      ),
+      TextFormField(
+        controller: _display,
+        decoration: const InputDecoration(labelText: S.displayName),
+        validator: (v) => _textMax(v, 120),
+      ),
+      if (widget.worker == null) ...[
+        PasswordField(controller: _password, label: S.temporaryPassword, validator: passwordProblem),
+        const Text('سلّم كلمة المرور المؤقتة للعامل خارج التطبيق بطريقة آمنة. سيُطلب منه تغييرها عند الدخول.'),
+      ],
+    ],
+  );
 }
 
 class ResetPasswordScreen extends StatefulWidget {
@@ -1137,9 +1191,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) => _FormPage(
-        title: '${S.resetPassword}: ${widget.worker.displayName}',
-        onSave: _save,
-        confirmText: 'سيتم إنهاء جلسات ${widget.worker.displayName} وإلزامه بتغيير كلمة المرور. متابعة؟',
-        fields: [PasswordField(controller: _password, label: S.temporaryPassword, validator: passwordProblem)],
-      );
+    title: '${S.resetPassword}: ${widget.worker.displayName}',
+    onSave: _save,
+    confirmText: 'سيتم إنهاء جلسات ${widget.worker.displayName} وإلزامه بتغيير كلمة المرور. متابعة؟',
+    fields: [PasswordField(controller: _password, label: S.temporaryPassword, validator: passwordProblem)],
+  );
 }
