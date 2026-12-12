@@ -40,7 +40,7 @@ jobs:
       - name: Install locked dependencies
         run: |
           python -m venv .venv
-          .venv/bin/pip install --require-hashes -r backend/requirements-dev.lock
+          .venv/bin/pip install --require-hashes -r backend/requirements.lock -r backend/requirements-dev.lock
       - name: Start a throwaway PostgreSQL with random credentials
         run: |
           sudo -E python3 scripts/devstack.py up

@@ -22,7 +22,7 @@ sudo python3 scripts/devstack.py up
 
 # 2) بيئة Python من ملفات lock مع hashes
 python3.12 -m venv .venv && . .venv/bin/activate
-pip install --require-hashes -r backend/requirements-dev.lock
+pip install --require-hashes -r backend/requirements.lock -r backend/requirements-dev.lock
 
 # 3) الترحيل والاختبارات
 cd backend

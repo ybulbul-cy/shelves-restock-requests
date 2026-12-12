@@ -17,7 +17,7 @@
 ```bash
 sudo python3 scripts/devstack.py up          # مرة؛ يكتب var/.env.test بقاعدة اختبار عشوائية الاسم
 python3.12 -m venv .venv && . .venv/bin/activate
-pip install --require-hashes -r backend/requirements-dev.lock
+pip install --require-hashes -r backend/requirements.lock -r backend/requirements-dev.lock
 cd backend
 set -a; . ../var/.env.test; set +a
 ruff check . ../scripts && ruff format --check . ../scripts
