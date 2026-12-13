@@ -1,5 +1,6 @@
 # gitleaks: reviewed false positives (test fixtures only, no real credentials).
 # fake JWT used to test log redaction; fake temporary password in a widget test.
-77ad6e01c69edebcff17c426dc4c6800237e5625:mobile/test/widget/manager_admin_test.dart:generic-api-key:147
-785927d851fb801b29415c660ba4462e4eb07c7a:mobile/test/widget/manager_admin_test.dart:generic-api-key:141
-9c8b81d76c210a1e2e600893e22a1aa5e326c357:backend/tests/unit/test_common_unit.py:generic-api-key:79
+# Fingerprints follow the history after commit authorship was corrected (Dec 2026).
+612db39b6e8e2a1e1af6428664e73412defbe2e2:mobile/test/widget/manager_admin_test.dart:generic-api-key:147
+abe5a1921914d1a1cd7d29ac51842bf72035efb3:mobile/test/widget/manager_admin_test.dart:generic-api-key:141
+33457a663e6935b284c11f84ec7caf7c8e74ddf5:backend/tests/unit/test_common_unit.py:generic-api-key:79
